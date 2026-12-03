@@ -1,0 +1,838 @@
+/* Visual of the hero: phone, mascot, floating objects.                */
+/* Everything is placed in a 680 × 690 box so it scales as one piece:  */
+/* positions are percentages, sizes inside use cqw (1cqw = 1% of it).  */
+
+.visual {
+  position: relative;
+  width: 100%;
+  max-width: 700px;
+  margin-left: auto;
+  aspect-ratio: 680 / 690;
+  container-type: inline-size;
+  perspective: 1500px;
+  perspective-origin: 55% 40%;
+  /* the column is centred on small screens: the app keeps its own alignment */
+  text-align: left;
+}
+
+.visual > * {
+  position: absolute;
+}
+
+/* --- Orbit ring and floor glow --- */
+.orbit {
+  left: -1%;
+  top: 37%;
+  width: 105.9%;
+  height: auto;
+  z-index: 1;
+  overflow: visible;
+  transform: rotate(-9deg);
+  pointer-events: none;
+}
+
+.orbit ellipse {
+  fill: none;
+  stroke: url(#orbit-grad);
+}
+
+.orbitGlow {
+  stroke-width: 12;
+  opacity: 0.75;
+}
+
+.orbitLine {
+  stroke-width: 3;
+}
+
+.orbit .orbitShine {
+  stroke: #ffffff;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 60 940;
+  opacity: 0.9;
+  animation: orbit-shine 7s linear infinite;
+}
+
+.floorGlow {
+  left: -4%;
+  top: 88%;
+  width: 66%;
+  height: 12%;
+  z-index: 1;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(230, 215, 255, 0.45), rgba(200, 170, 255, 0.12) 60%, transparent);
+  filter: blur(4px);
+}
+
+/* ------------------------------------------------------------------ */
+/* Phone (CSS 3D, the screen stays real, readable HTML)                */
+/* ------------------------------------------------------------------ */
+.phonePivot {
+  left: 33%;
+  top: 2.2%;
+  width: 47%;
+  height: 92.75%;
+  z-index: 2;
+  transform-style: preserve-3d;
+}
+
+.phoneSpin {
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+}
+
+.phone {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transform: rotateZ(5deg) rotateY(-16deg) rotateX(6deg);
+}
+
+.phoneLayer,
+.phoneFace {
+  position: absolute;
+  inset: 0;
+  border-radius: 15% / 7.4%;
+}
+
+/* Stacked layers give the phone its thickness (visible on the right edge) */
+.phoneLayer {
+  background: linear-gradient(160deg, #b79cf6 0%, #7d55e0 45%, #5a35c6 100%);
+  transform: translateZ(calc(var(--i) * -2.8px));
+}
+
+.phoneLayer:last-of-type {
+  box-shadow: 0 50px 80px rgba(var(--shade, 25, 8, 90), 0.5);
+}
+
+.phoneFace {
+  padding: 2.6%;
+  background: linear-gradient(145deg, #e9e0ff 0%, #b49af3 30%, #8e6ae6 60%, #cdb9ff 100%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.6), inset 0 -6px 14px rgba(70, 30, 170, 0.35);
+}
+
+.bezel {
+  height: 100%;
+  padding: 2.4%;
+  border-radius: 13% / 6.4%;
+  background: #17112d;
+}
+
+.screen {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  border-radius: 11.5% / 5.6%;
+  background: #f7f3ff;
+  font-size: 2cqw;
+  line-height: 1.3;
+  color: var(--color-ink);
+  isolation: isolate;
+}
+
+/* app background: soft lavender, with the TilliT arches */
+.wallpaper {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(80% 40% at 0% 60%, rgba(196, 172, 255, 0.45), transparent 70%),
+    radial-gradient(90% 40% at 100% 100%, rgba(255, 196, 176, 0.5), transparent 70%),
+    linear-gradient(180deg, #f3edff 0%, #fbf7f2 100%);
+}
+
+.wallpaper::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  opacity: 0.6;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 260 260'><g fill='none' stroke='%238b63e8' stroke-opacity='0.14' stroke-width='3' stroke-linecap='round'><path d='M40 220 C 40 130, 80 60, 130 60 S 220 130, 220 220'/><path d='M70 220 C 70 150, 100 90, 130 90 S 190 150, 190 220'/></g></svg>");
+  background-size: 18cqw 18cqw;
+  mask-image: linear-gradient(180deg, transparent 30%, #000 60%);
+  -webkit-mask-image: linear-gradient(180deg, transparent 30%, #000 60%);
+}
+
+/* --- Top of the app: header with the greeting and the progress card.
+       Violet on the lender's phone, coral on the borrower's (data-side). --- */
+.appTop {
+  padding: 3.2cqw 2.4cqw 2.8cqw;
+  border-radius: 0 0 4.4cqw 4.4cqw;
+  background:
+    radial-gradient(90% 80% at 100% 0%, rgba(205, 180, 255, 0.65), transparent 60%),
+    linear-gradient(160deg, #9d79f2 0%, #6a43d6 100%);
+  box-shadow: 0 1.4cqw 3.2cqw rgba(91, 53, 213, 0.32);
+  color: var(--color-white);
+}
+
+.screen[data-side='borrow'] .appTop {
+  background:
+    radial-gradient(90% 80% at 100% 0%, rgba(255, 206, 170, 0.6), transparent 60%),
+    linear-gradient(160deg, #ff9a7e 0%, #ef6f5c 100%);
+  box-shadow: 0 1.4cqw 3.2cqw rgba(239, 111, 92, 0.32);
+}
+
+.statusbar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 3.6cqw;
+  padding: 0 2cqw;
+  font-family: var(--font-heading);
+  font-size: 1.7cqw;
+  line-height: 1;
+}
+
+.clock {
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.island {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 26%;
+  height: 3.6cqw;
+  border-radius: 999px;
+  background: #17112d;
+  transform: translate(-50%, -50%);
+}
+
+.statusIcons {
+  display: flex;
+  align-items: center;
+  gap: 0.7cqw;
+}
+
+.statusIcons svg {
+  width: 2.2cqw;
+  height: 1.6cqw;
+  fill: currentColor;
+}
+
+.battery {
+  position: relative;
+  width: 3.4cqw;
+  height: 1.6cqw;
+  border: 1.5px solid currentColor;
+  border-radius: 0.5cqw;
+  padding: 1px;
+}
+
+.battery span {
+  display: block;
+  width: 78%;
+  height: 100%;
+  border-radius: 0.25cqw;
+  background: currentColor;
+}
+
+/* replayed each time the phone shows the other side */
+.swap {
+  animation: swap-in 0.5s ease-out both;
+}
+
+.greeting {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1cqw;
+  margin-top: 2.4cqw;
+  padding: 0 0.8cqw;
+}
+
+.hello,
+.name {
+  display: block;
+}
+
+.hello {
+  font-size: 1.7cqw;
+  font-weight: 600;
+  line-height: 1.2;
+  opacity: 0.92;
+}
+
+.name {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 3cqw;
+  line-height: 1.15;
+}
+
+.avatar {
+  flex-shrink: 0;
+  width: 5.6cqw;
+  height: 5.6cqw;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: 0.4cqw solid rgba(255, 255, 255, 0.9);
+  background:
+    radial-gradient(circle at 30% 25%, rgba(255, 255, 255, 0.55), transparent 55%),
+    #8b63e8;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 2.4cqw;
+  box-shadow: 0 0.8cqw 1.6cqw rgba(120, 30, 40, 0.25);
+}
+
+.avatarLend {
+  background:
+    radial-gradient(circle at 30% 25%, rgba(255, 255, 255, 0.55), transparent 55%),
+    #3f8fe0;
+}
+
+.progress {
+  margin-top: 2cqw;
+  padding: 1.6cqw 1.5cqw 1.7cqw;
+  border-radius: 2.8cqw;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.progressTitle {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 1.85cqw;
+  line-height: 1.2;
+}
+
+.progressLoan {
+  margin-top: 0.2cqw;
+  font-size: 1.5cqw;
+  font-weight: 600;
+  opacity: 0.92;
+}
+
+/* one stamp per instalment */
+.stamps {
+  list-style: none;
+  margin: 1.3cqw 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 0.7cqw;
+}
+
+.stamp {
+  height: 4.4cqw;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3cqw;
+  border-radius: 1.1cqw;
+  border: 0.28cqw dashed rgba(255, 255, 255, 0.8);
+  background: #f07a60;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 1.4cqw;
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--color-white);
+}
+
+.stamp svg {
+  width: 1.5cqw;
+  height: 1.5cqw;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.screen[data-side='borrow'] .stamp {
+  background: #7446e0;
+}
+
+.screen .stamp.stamp_paid {
+  border-style: solid;
+  border-color: rgba(255, 255, 255, 0.95);
+  background: #1e9e58;
+}
+
+/* declared, waiting for the other side to confirm */
+.screen .stamp.stamp_pending {
+  border-color: #dcd0ff;
+  background: var(--color-white);
+  color: var(--color-violet-deep);
+}
+
+.screen[data-side='borrow'] .stamp.stamp_pending {
+  border-color: #ffd9cd;
+  color: #d9553c;
+}
+
+/* --- Bottom of the app: tab bar + home indicator --- */
+.appBottom {
+  margin-top: auto;
+  padding: 1.4cqw 1.4cqw 1.3cqw;
+  border-top: 1px solid rgba(139, 99, 232, 0.14);
+  background: rgba(255, 255, 255, 0.88);
+}
+
+.tabbar {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+}
+
+.tab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3cqw;
+  font-size: 1.3cqw;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--color-ink-mute);
+}
+
+.tab svg {
+  width: 2.5cqw;
+  height: 2.5cqw;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.tabActive {
+  color: var(--color-violet-deep);
+}
+
+.homeBar {
+  display: block;
+  width: 34%;
+  height: 0.7cqw;
+  margin: 1.2cqw auto 0;
+  border-radius: 999px;
+  background: rgba(31, 26, 61, 0.75);
+}
+
+/* ------------------------------------------------------------------ */
+/* Cards lifted out of the screen                                      */
+/* Positioned on the phone, pushed towards the viewer (translateZ), so */
+/* they follow its tilt and shift with the parallax.                   */
+/* ------------------------------------------------------------------ */
+.card {
+  position: absolute;
+  transform: translateZ(var(--z));
+}
+
+.cardInner {
+  border-radius: 3cqw;
+  padding: 1.8cqw 2.3cqw 2cqw;
+  font-size: 1.7cqw;
+  line-height: 1.25;
+  animation: card-swap 0.55s cubic-bezier(0.2, 0.9, 0.3, 1.25) var(--d, 0s) both;
+}
+
+.cardLabel {
+  font-weight: 700;
+}
+
+.cardDone {
+  --z: 56px;
+  left: -25%;
+  top: 37.5%;
+  width: 66%;
+}
+
+.cardDone .cardInner {
+  background: linear-gradient(160deg, #2c2168 0%, #1a1345 100%);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: rgba(255, 255, 255, 0.88);
+  box-shadow: 0 2.6cqw 5cqw rgba(15, 5, 60, 0.5);
+}
+
+.doneAmount {
+  margin-top: 0.2cqw;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 3.7cqw;
+  line-height: 1.1;
+  color: #6fe7a9;
+}
+
+.doneSub {
+  margin-top: 0.3cqw;
+  font-size: 1.55cqw;
+  opacity: 0.85;
+}
+
+.cardNext {
+  --z: 84px;
+  left: 55%;
+  top: 50.5%;
+  width: 64%;
+}
+
+.cardNext .cardInner {
+  --d: 0.07s;
+  background: linear-gradient(180deg, #ffffff 0%, #f8f5ff 100%);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  color: var(--color-ink-soft);
+  box-shadow: 0 2.6cqw 5cqw rgba(25, 8, 90, 0.34);
+}
+
+.nextRow {
+  display: flex;
+  align-items: baseline;
+  gap: 1.2cqw;
+  margin-top: 0.2cqw;
+}
+
+.nextRow b {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 2.7cqw;
+  line-height: 1.15;
+  color: var(--color-ink);
+}
+
+.nextRow span {
+  font-weight: 700;
+  color: var(--color-ink-mute);
+}
+
+.cardDeclared {
+  --z: 40px;
+  left: 24%;
+  top: 65.5%;
+  width: 72%;
+}
+
+.cardDeclared .cardInner {
+  --d: 0.14s;
+  background: linear-gradient(180deg, #f1ebff 0%, #e7defb 100%);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  color: var(--color-ink-soft);
+  box-shadow: 0 2.4cqw 4.6cqw rgba(25, 8, 90, 0.3);
+}
+
+.declaredAmount {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 2.7cqw;
+  line-height: 1.2;
+  color: var(--color-ink);
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7cqw;
+  margin-top: 0.8cqw;
+  padding: 0.5cqw 1.4cqw;
+  border-radius: 999px;
+  border: 0.25cqw solid var(--color-coral);
+  background: var(--color-white);
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 1.4cqw;
+  line-height: 1.3;
+  white-space: nowrap;
+  color: #c9573f;
+}
+
+.badge::before {
+  content: '';
+  width: 0.9cqw;
+  height: 0.9cqw;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.badgeLend {
+  border-color: var(--color-violet);
+  color: var(--color-violet-deep);
+}
+
+/* ------------------------------------------------------------------ */
+/* Floating objects                                                    */
+/* ------------------------------------------------------------------ */
+.floatAnchor {
+  z-index: 3;
+  pointer-events: none;
+}
+
+.floatFallback {
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 12px 18px rgba(30, 10, 100, 0.35));
+  animation: float 5s ease-in-out infinite;
+}
+
+.visual[data-has-3d] .floatFallback {
+  visibility: hidden;
+}
+
+.anchorClock {
+  left: 8%;
+  top: 13%;
+  width: 16.9%;
+  aspect-ratio: 1;
+}
+
+.anchorCheck {
+  left: 84.5%;
+  top: 27%;
+  width: 12.1%;
+  aspect-ratio: 1;
+}
+
+.anchorCheck .floatFallback {
+  animation-delay: -1.6s;
+}
+
+.anchorBell {
+  left: 80%;
+  top: 74%;
+  width: 14%;
+  aspect-ratio: 1;
+}
+
+.anchorBell .floatFallback {
+  animation-delay: -3.1s;
+}
+
+.scene3d {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.spark {
+  z-index: 3;
+  fill: none;
+  stroke-linecap: round;
+  stroke-width: 3.6;
+  pointer-events: none;
+}
+
+.sparkClock {
+  left: 25%;
+  top: 4.5%;
+  width: 5.9%;
+  stroke: rgba(255, 255, 255, 0.92);
+}
+
+.sparkMascot {
+  left: -2%;
+  top: 47%;
+  width: 7.4%;
+  stroke: #ffd166;
+}
+
+/* ------------------------------------------------------------------ */
+/* Mascot: standing in front of the phone (the body can move, blink)   */
+/* ------------------------------------------------------------------ */
+.mascotStage {
+  left: -3%;
+  top: 50%;
+  width: 42%;
+  aspect-ratio: 900 / 1022;
+  z-index: 4;
+  pointer-events: none;
+}
+
+.mascotStage > * {
+  position: absolute;
+}
+
+/* shadow on the floor, under the shoes */
+.floorShadow {
+  left: 12%;
+  top: 89%;
+  width: 78%;
+  height: 11%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(var(--shade, 25, 8, 90), 0.6), rgba(var(--shade, 25, 8, 90), 0.25) 55%, transparent);
+  filter: blur(3px);
+}
+
+.mascotRig {
+  inset: 0;
+}
+
+.mascotBody {
+  position: absolute;
+  inset: 0;
+  transform-origin: 52% 96%;
+}
+
+.mascotImg {
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 14px 16px rgba(var(--shade, 25, 8, 90), 0.3));
+}
+
+/* Eyelids: a patch of the fur just above each eye, scaled down over the eye to blink.
+   --x --y --w --h: box of the eye, in % of the picture. */
+.eye {
+  position: absolute;
+  left: calc(var(--x) * 1%);
+  top: calc(var(--y) * 1%);
+  width: calc(var(--w) * 1%);
+  height: calc(var(--h) * 1%);
+  overflow: hidden;
+  border-radius: 50%;
+}
+
+.eyeL {
+  --x: 38.3;
+  --y: 18.75;
+  --w: 11.6;
+  --h: 10.3;
+}
+
+.eyeR {
+  --x: 59.3;
+  --y: 18.95;
+  --w: 11.6;
+  --h: 10.3;
+}
+
+.lid {
+  position: absolute;
+  inset: -12%;
+  overflow: hidden;
+  border-radius: 50%;
+  transform: scaleY(0);
+  transform-origin: 50% 0;
+}
+
+.lid::after {
+  content: '';
+  position: absolute;
+  left: 14%;
+  right: 14%;
+  bottom: 14%;
+  height: 9%;
+  border-radius: 999px;
+  background: rgba(8, 40, 120, 0.45);
+}
+
+/* The lid box is 124% of the eye box (inset -12%, i.e. 9.7% of the lid). The picture is
+   drawn at its real scale, moved down by about one eye: the fur above covers the eye. */
+.lid img {
+  position: absolute;
+  max-width: none;
+  width: calc(10000% / var(--w) / 1.24);
+  left: calc(-100% * var(--x) / var(--w) / 1.24 + 9.7%);
+  top: calc((107% - 100% * var(--y) / var(--h)) / 1.24 + 9.7%);
+}
+
+/* --- Sticker --- */
+.sticker {
+  left: 72.8%;
+  top: 1.7%;
+  z-index: 5;
+  max-width: 25.5%;
+  padding: 1.7cqw 2.4cqw;
+  border-radius: 3cqw 3cqw 1cqw 3cqw;
+  background: linear-gradient(135deg, var(--sticker-a, #ff9478), var(--sticker-b, #ef6f5c));
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 2.3cqw;
+  line-height: 1.22;
+  color: var(--color-white);
+  box-shadow: 0 2.4cqw 4.8cqw rgba(var(--shade, 25, 8, 90), 0.4);
+  transform: rotate(8deg);
+}
+
+/* ------------------------------------------------------------------ */
+/* Keyframes                                                           */
+/* ------------------------------------------------------------------ */
+@keyframes swap-in {
+  from {
+    opacity: 0;
+    transform: translateY(1.2cqw);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes card-swap {
+  from {
+    opacity: 0;
+    transform: translateY(1.6cqw) scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-3deg);
+  }
+  50% {
+    transform: translateY(-8px) rotate(3deg);
+  }
+}
+
+@keyframes orbit-shine {
+  to {
+    stroke-dashoffset: -1000;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Responsive                                                          */
+/* ------------------------------------------------------------------ */
+@media (max-width: 960px) {
+  .visual {
+    max-width: 560px;
+    margin: 8px auto 0;
+  }
+}
+
+/* Touch screens (iPhone, iPad, Android): iOS Safari loses the layer of the phone screen
+   while scrolling (black screen) when it sits in a preserve-3d context with
+   overflow:hidden + rounded corners. The phone is rendered "flat" (still tilted and
+   animated) and the thickness is faked with a shadow. */
+@media (hover: none) {
+  .phonePivot,
+  .phoneSpin,
+  .phone {
+    transform-style: flat;
+  }
+
+  .phoneLayer {
+    display: none;
+  }
+
+  .phoneFace {
+    box-shadow:
+      inset 0 0 0 1px rgba(255, 255, 255, 0.6),
+      inset 0 -6px 14px rgba(70, 30, 170, 0.35),
+      5px 3px 0 #6a43d6,
+      9px 6px 0 #5a35c6,
+      0 50px 80px rgba(25, 8, 90, 0.5);
+  }
+
+  .screen {
+    transform: translateZ(0);
+    -webkit-mask-image: -webkit-radial-gradient(white, black);
+  }
+}

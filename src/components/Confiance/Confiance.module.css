@@ -1,0 +1,211 @@
+/* "On ne remplace pas la confiance. On lui donne un cadre."
+   Statement, then the wall of messages people send each other around a loan. */
+
+.section {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: clamp(64px, 8vw, 116px) 0 clamp(56px, 7vw, 100px);
+  background: var(--color-cream);
+}
+
+/* The TilliT arches, violet version, fading out around the title */
+.arcs {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='260' height='260' viewBox='0 0 260 260'><g fill='none' stroke='%238b63e8' stroke-opacity='0.11' stroke-width='2' stroke-linecap='round'><path d='M40 220 C 40 130, 80 60, 130 60 S 220 130, 220 220'/><path d='M70 220 C 70 150, 100 90, 130 90 S 190 150, 190 220'/></g></svg>");
+  background-size: 260px 260px;
+  background-position: 50% 0;
+  mask-image: radial-gradient(70% 60% at 50% 0%, #000 0%, transparent 78%);
+  -webkit-mask-image: radial-gradient(70% 60% at 50% 0%, #000 0%, transparent 78%);
+}
+
+.inner {
+  max-width: var(--container-max);
+  margin: 0 auto;
+  padding: 0 var(--container-pad);
+  text-align: center;
+}
+
+/* --- Statement --- */
+.title {
+  font-size: clamp(1.75rem, 4.5vw, 3.35rem);
+  line-height: 1.16;
+  letter-spacing: -0.022em;
+  color: var(--color-ink);
+}
+
+.titleLine {
+  display: block;
+  opacity: 0;
+  transform: translateY(22px);
+  transition: opacity 0.8s ease, transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.titleLine + .titleLine {
+  margin-top: 0.12em;
+  transition-delay: 0.14s;
+}
+
+.section[data-seen] .titleLine {
+  opacity: 1;
+  transform: none;
+}
+
+/* "un cadre." gets its frame, drawn from left to right once the line is in */
+.framed {
+  position: relative;
+  display: inline-block;
+  margin-left: 0.14em;
+  color: var(--color-violet-deep);
+  white-space: nowrap;
+}
+
+.framed::after {
+  content: '';
+  position: absolute;
+  inset: -0.03em -0.24em -0.08em;
+  border: 0.065em solid var(--color-coral);
+  border-radius: 0.34em;
+  transform: rotate(-1.6deg);
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path 0.9s cubic-bezier(0.65, 0, 0.35, 1) 0.7s;
+  pointer-events: none;
+}
+
+.section[data-seen] .framed::after {
+  clip-path: inset(0 0 0 0);
+}
+
+/* --- Wall of messages --- */
+.wall {
+  max-width: 1680px;
+  margin: clamp(40px, 5.4vw, 72px) auto 0;
+  /* room for the shadows of the bubbles, which the horizontal clipping would cut */
+  padding: 14px 0 22px;
+  overflow: hidden;
+  display: grid;
+  gap: clamp(10px, 1.2vw, 14px);
+  mask-image: linear-gradient(90deg, transparent 0, #000 9%, #000 91%, transparent 100%);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 9%, #000 91%, transparent 100%);
+}
+
+.row {
+  opacity: 0;
+  transform: translateY(18px);
+  transition:
+    opacity 0.8s ease calc(0.55s + var(--i) * 0.1s),
+    transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) calc(0.55s + var(--i) * 0.1s);
+}
+
+.section[data-seen] .row {
+  opacity: 1;
+  transform: none;
+}
+
+.track {
+  display: flex;
+  width: max-content;
+  animation: slide var(--duration, 80s) linear infinite;
+  animation-play-state: paused;
+  will-change: transform;
+}
+
+.trackReverse {
+  animation-direction: reverse;
+}
+
+.wall[data-running] .track {
+  animation-play-state: running;
+}
+
+@media (hover: hover) {
+  .wall[data-running]:hover .track {
+    animation-play-state: paused;
+  }
+}
+
+.group {
+  list-style: none;
+  margin: 0;
+  /* the trailing gap makes both copies exactly the same width: the loop is seamless */
+  padding: 0 clamp(10px, 1.2vw, 14px) 0 0;
+  display: flex;
+  flex-shrink: 0;
+  gap: clamp(10px, 1.2vw, 14px);
+}
+
+.bubble {
+  flex: none;
+  padding: 11px 18px;
+  border-radius: 22px;
+  font-weight: 600;
+  font-size: clamp(0.9rem, 1.15vw, 1rem);
+  line-height: 1.35;
+  white-space: nowrap;
+}
+
+/* the one who lends: violet, tail on the right (sent) */
+.lend .bubble {
+  border-bottom-right-radius: 7px;
+  background: linear-gradient(135deg, #8b63e8 0%, #5b35d5 100%);
+  color: var(--color-white);
+  box-shadow: 0 8px 20px rgba(91, 53, 213, 0.22);
+}
+
+/* the one who borrows: white, tail on the left (received) */
+.borrow .bubble {
+  border-bottom-left-radius: 7px;
+  background: var(--color-white);
+  color: var(--color-ink);
+  border: 1px solid rgba(31, 26, 61, 0.07);
+  box-shadow: 0 8px 20px rgba(31, 26, 61, 0.07);
+}
+
+@keyframes slide {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Responsive                                                          */
+/* ------------------------------------------------------------------ */
+@media (max-width: 600px) {
+  .bubble {
+    padding: 10px 16px;
+    border-radius: 20px;
+  }
+}
+
+/* No motion: the messages stop drifting and wrap, all readable in place */
+@media (prefers-reduced-motion: reduce) {
+  .wall {
+    max-width: var(--container-max);
+    padding-inline: var(--container-pad);
+    mask-image: none;
+    -webkit-mask-image: none;
+  }
+
+  .track {
+    width: auto;
+    animation: none;
+  }
+
+  .group {
+    flex-wrap: wrap;
+    flex-shrink: 1;
+    justify-content: center;
+    padding-right: 0;
+  }
+
+  .group[aria-hidden] {
+    display: none;
+  }
+
+  .bubble {
+    flex: 0 1 auto;
+    white-space: normal;
+  }
+}

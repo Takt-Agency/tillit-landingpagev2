@@ -1,0 +1,320 @@
+/* "Des exemples de prêts entre proches." Three tilted cards, one per loan.
+   The toggle shows each loan from the lender's side or the borrower's: the cards turn over. */
+
+.section {
+  padding: clamp(40px, 5vw, 72px) 0 clamp(64px, 8vw, 112px);
+  background: var(--color-cream);
+  overflow: hidden;
+}
+
+.inner {
+  max-width: var(--container-max);
+  margin: 0 auto;
+  padding: 0 var(--container-pad);
+}
+
+/* --- Title + toggle --- */
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px 32px;
+  opacity: 0;
+  transform: translateY(22px);
+  transition: opacity 0.8s ease, transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.section[data-seen] .head {
+  opacity: 1;
+  transform: none;
+}
+
+.title {
+  font-size: clamp(1.75rem, 3.9vw, 2.8rem);
+  line-height: 1.14;
+  letter-spacing: -0.022em;
+  color: var(--color-ink);
+}
+
+.accent {
+  color: var(--color-violet-deep);
+  transition: color 0.4s ease;
+}
+
+.section[data-mode='borrow'] .accent {
+  color: #d9553c;
+}
+
+.mode {
+  position: relative;
+  flex-shrink: 0;
+  display: inline-grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 5px;
+  border-radius: var(--radius-full);
+  background: linear-gradient(180deg, #2a2063 0%, #1a1345 100%);
+  box-shadow: 0 12px 28px rgba(31, 26, 61, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+/* violet under "Je prête", coral under "J'emprunte" */
+.modeThumb {
+  position: absolute;
+  top: 5px;
+  bottom: 5px;
+  left: 5px;
+  width: calc(50% - 5px);
+  border-radius: var(--radius-full);
+  background: linear-gradient(135deg, #8b63e8 0%, #5b35d5 100%);
+  box-shadow: 0 6px 16px rgba(10, 4, 50, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+  transition: transform 0.5s cubic-bezier(0.3, 1.35, 0.5, 1);
+}
+
+.modeThumb::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(135deg, #ff9478 0%, #ef6f5c 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+
+.section[data-mode='borrow'] .modeThumb {
+  transform: translateX(100%);
+}
+
+.section[data-mode='borrow'] .modeThumb::after {
+  opacity: 1;
+}
+
+.modeBtn {
+  position: relative;
+  z-index: 1;
+  min-height: 42px;
+  padding: 0 22px;
+  border-radius: var(--radius-full);
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 0.98rem;
+  white-space: nowrap;
+  color: rgba(255, 255, 255, 0.78);
+  transition: color 0.3s ease;
+}
+
+.modeBtnActive {
+  color: var(--color-white);
+}
+
+.mode :focus-visible {
+  outline-color: var(--color-coral);
+}
+
+/* --- Cards --- */
+.cards {
+  list-style: none;
+  margin: clamp(30px, 4vw, 52px) 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(16px, 2.2vw, 30px);
+}
+
+/* colours of each card */
+.violet {
+  --bg-a: #f0e8ff;
+  --bg-b: #e0d2fc;
+  --edge: rgba(139, 99, 232, 0.4);
+  --stamp: #a584f0;
+  --deep: #2a1a66;
+  --shadow: 91, 53, 213;
+}
+
+.green {
+  --bg-a: #e3f5ea;
+  --bg-b: #d0ebda;
+  --edge: rgba(30, 138, 76, 0.3);
+  --stamp: #7fcc9d;
+  --deep: #113f27;
+  --shadow: 30, 138, 76;
+}
+
+.coral {
+  --bg-a: #ffe7de;
+  --bg-b: #fdd3c5;
+  --edge: rgba(239, 128, 104, 0.45);
+  --stamp: #f59a84;
+  --deep: #57200f;
+  --shadow: 224, 88, 63;
+}
+
+.item {
+  display: flex;
+  opacity: 0;
+  transform: translateY(40px) rotate(0deg) scale(0.96);
+  transition:
+    opacity 0.7s ease calc(0.15s + var(--i) * 0.12s),
+    transform 0.9s cubic-bezier(0.2, 0.9, 0.3, 1.15) calc(0.15s + var(--i) * 0.12s);
+}
+
+.section[data-seen] .item {
+  opacity: 1;
+  transform: rotate(var(--tilt));
+}
+
+/* leans towards the pointer (--rx / --ry are set by the component) */
+.card {
+  flex: 1;
+  display: flex;
+  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transform-style: preserve-3d;
+  transition: transform 0.35s ease-out;
+}
+
+/* turns over when the side changes, one card after the other */
+.flipper {
+  flex: 1;
+  display: grid;
+  transform-style: preserve-3d;
+  transition: transform 0.75s cubic-bezier(0.45, 0.05, 0.2, 1) calc(var(--i) * 0.09s);
+}
+
+.section[data-mode='borrow'] .flipper {
+  transform: rotateY(180deg);
+}
+
+.face {
+  grid-area: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  min-height: clamp(250px, 21vw, 290px);
+  padding: clamp(22px, 2.3vw, 30px) clamp(20px, 2.2vw, 28px) clamp(18px, 1.8vw, 22px);
+  border-radius: clamp(24px, 2.4vw, 32px);
+  border: 1px solid var(--edge);
+  background:
+    radial-gradient(70% 60% at 100% 100%, rgba(255, 255, 255, 0.55), transparent 70%),
+    linear-gradient(160deg, var(--bg-a) 0%, var(--bg-b) 100%);
+  box-shadow:
+    0 18px 40px rgba(var(--shadow), 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.8);
+  color: var(--deep);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  transition: box-shadow 0.3s ease;
+}
+
+.faceBack {
+  transform: rotateY(180deg);
+}
+
+@media (hover: hover) {
+  .card:hover .face {
+    box-shadow:
+      0 28px 56px rgba(var(--shadow), 0.24),
+      inset 0 1px 0 rgba(255, 255, 255, 0.8);
+  }
+}
+
+.cardTitle {
+  font-size: clamp(1.2rem, 1.75vw, 1.5rem);
+  line-height: 1.22;
+  letter-spacing: -0.01em;
+  text-wrap: pretty;
+}
+
+.context {
+  margin-top: 12px;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  opacity: 0.86;
+}
+
+.answer {
+  margin-top: 10px;
+  font-size: 0.95rem;
+  line-height: 1.45;
+  font-weight: 700;
+}
+
+.foot {
+  margin-top: auto;
+  padding-top: 14px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+}
+
+.num {
+  padding: 3px 11px;
+  border-radius: var(--radius-full);
+  background: rgba(255, 255, 255, 0.7);
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  color: var(--deep);
+}
+
+/* scalloped stamp: slides a little against the lean of the card, for depth */
+.stamp {
+  position: relative;
+  width: clamp(72px, 7vw, 90px);
+  aspect-ratio: 1;
+  margin: 0 -4px -4px 0;
+  transform: translate(var(--px, 0px), var(--py, 0px)) rotate(-10deg);
+  filter: drop-shadow(0 8px 12px rgba(var(--shadow), 0.3));
+  transition: transform 0.35s ease-out;
+}
+
+.stampEdge {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: var(--stamp);
+  animation: stamp-turn 26s linear infinite;
+  animation-play-state: paused;
+}
+
+.card:hover .stampEdge {
+  animation-play-state: running;
+}
+
+.stampIcon {
+  position: absolute;
+  inset: 24%;
+  width: 52%;
+  height: 52%;
+  fill: none;
+  stroke: var(--deep);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+@keyframes stamp-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Responsive                                                          */
+/* ------------------------------------------------------------------ */
+@media (max-width: 900px) {
+  .head {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .cards {
+    grid-template-columns: 1fr;
+    max-width: 480px;
+    margin-inline: auto;
+  }
+
+  .face {
+    min-height: 220px;
+  }
+}

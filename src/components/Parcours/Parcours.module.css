@@ -1,0 +1,969 @@
+/* "Un prêt en 4 étapes". On the left, the app in a 3D phone that stays in view; on the
+   right, the four steps. The step being read drives the phone, and the toggle shows the
+   lender's side (violet) or the borrower's (coral). */
+
+.band {
+  position: relative;
+  padding: clamp(56px, 7vw, 100px) 0 clamp(56px, 7vw, 104px);
+  border-radius: clamp(32px, 5vw, 64px);
+  background: linear-gradient(180deg, #f5f0ff 0%, #efe7fb 100%);
+}
+
+.inner {
+  max-width: var(--container-max);
+  margin: 0 auto;
+  padding: 0 var(--container-pad);
+}
+
+.title {
+  font-size: clamp(1.9rem, 4.4vw, 3.2rem);
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+  color: var(--color-ink);
+}
+
+.accent {
+  color: var(--color-violet-deep);
+  transition: color 0.4s ease;
+}
+
+.band[data-role='borrow'] .accent {
+  color: #d9553c;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1fr);
+  gap: clamp(32px, 6vw, 104px);
+  align-items: start;
+  margin-top: clamp(24px, 3.2vw, 42px);
+}
+
+/* colours of each step */
+.violet {
+  --tone: #5b35d5;
+  --tone-soft: #ede7fb;
+  --tone-ink: #3a1f9a;
+  --tone-rgb: 91, 53, 213;
+}
+
+.coral {
+  --tone: #b8402b;
+  --tone-soft: #fde4dc;
+  --tone-ink: #8f2c1b;
+  --tone-rgb: 201, 87, 63;
+}
+
+.blue {
+  --tone: #1c62a8;
+  --tone-soft: #e0f0fd;
+  --tone-ink: #124a82;
+  --tone-rgb: 28, 98, 168;
+}
+
+.green {
+  --tone: #1e7a47;
+  --tone-soft: #e0f4e7;
+  --tone-ink: #14592f;
+  --tone-rgb: 30, 122, 71;
+}
+
+/* ------------------------------------------------------------------ */
+/* Stage: toggle, phone, step buttons                                  */
+/* ------------------------------------------------------------------ */
+.stage {
+  position: sticky;
+  top: calc(var(--nav-top) + var(--nav-height) + 18px);
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 18px 16px 20px;
+  border-radius: clamp(28px, 3vw, 40px);
+  background:
+    radial-gradient(70% 55% at 20% 0%, rgba(186, 150, 255, 0.6), transparent 70%),
+    radial-gradient(130% 100% at 80% -10%, #a77cf6 0%, #7448e2 42%, #5a30d0 72%, #4a25b6 100%);
+  box-shadow: 0 30px 70px rgba(74, 37, 182, 0.28);
+  color: var(--color-white);
+}
+
+/* coral face of the stage, shown on the borrower side */
+.stageArt {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(70% 55% at 20% 0%, rgba(255, 206, 170, 0.6), transparent 70%),
+    radial-gradient(130% 100% at 80% -10%, #ff9c7d 0%, #e9694d 40%, #cf4f37 72%, #b8402b 100%);
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+
+.band[data-role='borrow'] .stageArt {
+  opacity: 1;
+}
+
+.stage::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image: var(--arches);
+  background-size: 220px 220px;
+  mask-image: radial-gradient(70% 70% at 50% 45%, transparent 30%, #000 90%);
+  -webkit-mask-image: radial-gradient(70% 70% at 50% 45%, transparent 30%, #000 90%);
+}
+
+.stage :focus-visible {
+  outline-color: var(--color-white);
+}
+
+/* --- Toggle --- */
+.mode {
+  position: relative;
+  display: inline-grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 5px;
+  border-radius: var(--radius-full);
+  background: linear-gradient(180deg, #2a2063 0%, #1a1345 100%);
+  box-shadow: 0 12px 28px rgba(20, 8, 70, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+.modeThumb {
+  position: absolute;
+  top: 5px;
+  bottom: 5px;
+  left: 5px;
+  width: calc(50% - 5px);
+  border-radius: var(--radius-full);
+  background: linear-gradient(135deg, #8b63e8 0%, #5b35d5 100%);
+  box-shadow: 0 6px 16px rgba(10, 4, 50, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+  transition: transform 0.5s cubic-bezier(0.3, 1.35, 0.5, 1);
+}
+
+.modeThumb::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(135deg, #ff9478 0%, #ef6f5c 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+
+.band[data-role='borrow'] .modeThumb {
+  transform: translateX(100%);
+}
+
+.band[data-role='borrow'] .modeThumb::after {
+  opacity: 1;
+}
+
+.modeBtn {
+  position: relative;
+  z-index: 1;
+  min-height: 40px;
+  padding: 0 20px;
+  border-radius: var(--radius-full);
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 0.95rem;
+  white-space: nowrap;
+  color: rgba(255, 255, 255, 0.78);
+  transition: color 0.3s ease;
+}
+
+.modeBtnActive {
+  color: var(--color-white);
+}
+
+/* ------------------------------------------------------------------ */
+/* Phone (CSS 3D, the screen stays real, usable HTML)                  */
+/* Sizes inside are in cqw: 100cqw = the width of the phone.           */
+/* ------------------------------------------------------------------ */
+.phoneWrap {
+  position: relative;
+  /* never taller than the window, so the whole stage stays in view */
+  width: min(286px, 64%, calc((100vh - 300px) * 0.488));
+  width: min(286px, 64%, calc((100svh - 300px) * 0.488));
+  container-type: inline-size;
+  perspective: 1400px;
+  perspective-origin: 50% 40%;
+}
+
+.phoneFloat,
+.phoneSpin {
+  transform-style: preserve-3d;
+}
+
+.phoneFloat {
+  animation: phone-float 6s ease-in-out infinite;
+}
+
+.phone {
+  position: relative;
+  aspect-ratio: 250 / 512;
+  transform-style: preserve-3d;
+  transform: rotateZ(2deg) rotateY(calc(-12deg + var(--ry, 0deg))) rotateX(calc(4deg + var(--rx, 0deg)));
+  transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+/* typing in the app: the phone faces the visitor */
+.phone:focus-within {
+  transform: none;
+}
+
+.phoneLayer,
+.phoneFace {
+  position: absolute;
+  inset: 0;
+  border-radius: 16% / 7.8%;
+}
+
+/* Stacked layers give the phone its thickness */
+.phoneLayer {
+  background: linear-gradient(160deg, #b79cf6 0%, #7d55e0 45%, #5a35c6 100%);
+  transform: translateZ(calc(var(--i) * -2.4px));
+}
+
+.phoneFace {
+  padding: 2.8%;
+  background: linear-gradient(145deg, #e9e0ff 0%, #b49af3 30%, #8e6ae6 60%, #cdb9ff 100%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.6), inset 0 -6px 14px rgba(70, 30, 170, 0.35);
+}
+
+.bezel {
+  height: 100%;
+  padding: 2.6%;
+  border-radius: 14.5% / 7.1%;
+  background: #17112d;
+}
+
+.phoneShadow {
+  position: absolute;
+  z-index: -1;
+  left: 6%;
+  right: 6%;
+  bottom: -6%;
+  height: 9%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(20, 6, 70, 0.55), transparent);
+  filter: blur(6px);
+}
+
+/* --- The app --- */
+.screen {
+  height: 100%;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  border-radius: 12.5% / 6.1%;
+  background: #f6f2ff;
+  font-size: 4.2cqw;
+  line-height: 1.3;
+  color: var(--color-ink);
+  text-align: left;
+  animation: screen-in 0.45s ease-out both;
+}
+
+.screenTop {
+  position: relative;
+  flex-shrink: 0;
+  padding: 12cqw 5cqw 5cqw;
+  border-radius: 0 0 6cqw 6cqw;
+  background:
+    radial-gradient(90% 80% at 100% 0%, rgba(205, 180, 255, 0.65), transparent 60%),
+    linear-gradient(160deg, #8d66ec 0%, #5b35d5 100%);
+  color: var(--color-white);
+}
+
+.screen[data-side='borrow'] .screenTop {
+  background:
+    radial-gradient(90% 80% at 100% 0%, rgba(255, 206, 170, 0.6), transparent 60%),
+    linear-gradient(160deg, #ff9a7e 0%, #ef6f5c 100%);
+}
+
+.island {
+  position: absolute;
+  top: 3.2cqw;
+  left: 50%;
+  width: 30%;
+  height: 6cqw;
+  border-radius: 999px;
+  background: #17112d;
+  transform: translateX(-50%);
+}
+
+.identity {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2cqw;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 4.9cqw;
+}
+
+.avatar {
+  flex-shrink: 0;
+  width: 9.6cqw;
+  height: 9.6cqw;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: 0.7cqw solid rgba(255, 255, 255, 0.9);
+  background: radial-gradient(circle at 30% 25%, rgba(255, 255, 255, 0.55), transparent 55%), #3f8fe0;
+  font-size: 4.2cqw;
+}
+
+.screen[data-side='borrow'] .avatar {
+  background: radial-gradient(circle at 30% 25%, rgba(255, 255, 255, 0.55), transparent 55%), #8b63e8;
+}
+
+.phase {
+  display: inline-block;
+  margin-top: 1.6cqw;
+  padding: 0.3cqw 2.4cqw;
+  border-radius: 999px;
+  border: 0.5cqw solid rgba(255, 255, 255, 0.85);
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 3cqw;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.screenTitle {
+  margin-top: 1.8cqw;
+  font-size: 6.4cqw;
+  line-height: 1.15;
+}
+
+/* instalments: what is repaid, then what is left */
+.strip {
+  display: flex;
+  gap: 1.2cqw;
+  margin-top: 2.8cqw;
+}
+
+.segment {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 9cqw;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 1.2cqw;
+  border-radius: 2cqw;
+  border: 0.5cqw dashed rgba(255, 255, 255, 0.8);
+  background: rgba(255, 255, 255, 0.18);
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 3.3cqw;
+  white-space: nowrap;
+}
+
+.segmentPaid {
+  border-style: solid;
+  background: #1e9e58;
+}
+
+.screenBody {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: none;
+  display: flex;
+  flex-direction: column;
+  gap: 2.6cqw;
+  padding: 4cqw 4cqw 2cqw;
+}
+
+.screenBody::-webkit-scrollbar {
+  display: none;
+}
+
+/* step 1: the form */
+.fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2.4cqw 3cqw;
+}
+
+.field {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  gap: 1cqw;
+  min-width: 0;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 4cqw;
+  line-height: 1.2;
+}
+
+.fieldHalf {
+  grid-column: auto;
+  font-size: 3.5cqw;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+.field input {
+  width: 100%;
+  min-width: 0;
+  height: 9.6cqw;
+  padding: 0 2.6cqw;
+  border-radius: 2.6cqw;
+  border: 0.45cqw solid rgba(91, 53, 213, 0.32);
+  background: var(--color-white);
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 4.3cqw;
+  letter-spacing: 0;
+  color: var(--color-ink);
+  outline: none;
+  appearance: textfield;
+  -moz-appearance: textfield;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.field input::-webkit-outer-spin-button,
+.field input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.field input:focus {
+  border-color: var(--color-violet);
+  box-shadow: 0 0 0 1cqw rgba(139, 99, 232, 0.22);
+}
+
+.field small,
+.monthly small,
+.mock small {
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 3.1cqw;
+  letter-spacing: 0;
+  color: var(--color-ink-mute);
+}
+
+.monthly,
+.mock {
+  display: flex;
+  flex-direction: column;
+  border-radius: 3.2cqw;
+  background: #e9e0fb;
+}
+
+.screen[data-side='borrow'] .monthly,
+.screen[data-side='borrow'] .mock {
+  background: #fde4dc;
+}
+
+.monthly {
+  grid-column: 1 / -1;
+  padding: 2.4cqw 3.4cqw;
+}
+
+.monthly small,
+.mock small {
+  font-size: 3.5cqw;
+  color: var(--color-ink-soft);
+}
+
+.monthly output {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 4.8cqw;
+}
+
+/* steps 2 to 4: cards */
+.mock {
+  flex-shrink: 0;
+  padding: 2.8cqw 3.6cqw 3cqw;
+}
+
+.mock strong {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 7.6cqw;
+  line-height: 1.15;
+}
+
+.mock b {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 3.9cqw;
+}
+
+.mock span {
+  font-size: 3.5cqw;
+  color: var(--color-ink-soft);
+}
+
+.mock .paid {
+  color: #17834a;
+}
+
+.mock .pending {
+  align-self: flex-start;
+  margin-top: 1.2cqw;
+  padding: 0.4cqw 2.2cqw;
+  border-radius: 999px;
+  border: 0.45cqw solid var(--color-coral);
+  background: var(--color-white);
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 3.1cqw;
+  color: #c9573f;
+}
+
+.action {
+  flex-shrink: 0;
+  min-height: 10.6cqw;
+  padding: 0 3cqw;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #8b63e8 0%, #5b35d5 100%);
+  color: var(--color-white);
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 4.1cqw;
+  box-shadow: 0 2cqw 4cqw rgba(91, 53, 213, 0.3);
+  transition: transform 0.15s ease;
+}
+
+.screen[data-side='borrow'] .action {
+  background: linear-gradient(135deg, #ff9478 0%, #e2583e 100%);
+  box-shadow: 0 2cqw 4cqw rgba(226, 88, 62, 0.3);
+}
+
+.action:active {
+  transform: scale(0.97);
+}
+
+.choices {
+  flex-shrink: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2cqw;
+}
+
+.choices button {
+  min-height: 11cqw;
+  padding: 1cqw 2cqw;
+  border-radius: 5.5cqw;
+  border: 0.45cqw solid rgba(91, 53, 213, 0.3);
+  background: var(--color-white);
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 3.5cqw;
+  line-height: 1.2;
+  color: var(--color-ink);
+}
+
+.missing {
+  flex-shrink: 0;
+  align-self: center;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 3.6cqw;
+  color: var(--color-violet-deep);
+  text-decoration: underline;
+  text-underline-offset: 0.8cqw;
+}
+
+.status {
+  flex-shrink: 0;
+  font-weight: 700;
+  font-size: 3.4cqw;
+  line-height: 1.3;
+  text-align: center;
+  color: var(--color-violet-deep);
+}
+
+.screen :focus-visible {
+  outline: 0.8cqw solid var(--color-violet);
+  outline-offset: 0.6cqw;
+}
+
+/* tab bar + home indicator */
+.appBottom {
+  flex-shrink: 0;
+  padding: 2.8cqw 3cqw 2.6cqw;
+  border-top: 1px solid rgba(139, 99, 232, 0.14);
+  background: var(--color-white);
+}
+
+.tabbar {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+}
+
+.tab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5cqw;
+  font-size: 2.9cqw;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--color-ink-mute);
+}
+
+.tab svg {
+  width: 5.4cqw;
+  height: 5.4cqw;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.tabActive {
+  color: var(--color-violet-deep);
+}
+
+.homeBar {
+  display: block;
+  width: 34%;
+  height: 1.4cqw;
+  margin: 2.4cqw auto 0;
+  border-radius: 999px;
+  background: rgba(31, 26, 61, 0.75);
+}
+
+/* --- Step buttons under the phone --- */
+.jump {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.jumpBtn {
+  min-width: 46px;
+  height: 38px;
+  padding: 0 12px;
+  border-radius: var(--radius-full);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  background: rgba(255, 255, 255, 0.2);
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 0.9rem;
+  color: var(--color-white);
+  transition: background 0.3s ease, color 0.3s ease, transform 0.3s cubic-bezier(0.3, 1.4, 0.5, 1),
+    box-shadow 0.3s ease;
+}
+
+.jumpBtn:hover {
+  background: rgba(255, 255, 255, 0.32);
+}
+
+.jumpBtnActive,
+.jumpBtnActive:hover {
+  border-color: var(--color-white);
+  background: var(--color-white);
+  color: var(--tone);
+  transform: translateY(-3px) scale(1.06);
+  box-shadow: 0 4px 0 var(--tone), 0 12px 22px rgba(20, 8, 70, 0.3);
+}
+
+.jumpBtnActive::before {
+  content: '✦ ';
+}
+
+.hint {
+  display: none;
+}
+
+/* ------------------------------------------------------------------ */
+/* The four steps                                                      */
+/* ------------------------------------------------------------------ */
+.steps {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(70px, 16vh, 170px);
+  /* the first card starts lower than the stage, the last one can reach the middle */
+  padding: clamp(40px, 10vh, 110px) 0 90px;
+}
+
+.step {
+  padding: clamp(22px, 2.6vw, 34px);
+  border-radius: clamp(26px, 2.6vw, 34px);
+  border: 1px solid var(--tone-soft);
+  background: var(--color-white);
+  box-shadow: 0 14px 36px rgba(31, 26, 61, 0.06);
+  opacity: 0.5;
+  transform: scale(0.97);
+  transition: opacity 0.45s ease, transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1), box-shadow 0.45s ease;
+}
+
+/* the step shown in the phone */
+.stepActive,
+.step:focus-within {
+  opacity: 1;
+  transform: none;
+  box-shadow: 0 26px 60px rgba(var(--tone-rgb), 0.18);
+}
+
+.count {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.stamp {
+  position: relative;
+  flex-shrink: 0;
+  width: 50px;
+  height: 50px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 1rem;
+  letter-spacing: 0.04em;
+  color: var(--color-white);
+}
+
+.stamp svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: var(--tone);
+  transition: transform 0.8s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+
+.stamp span {
+  position: relative;
+}
+
+.stepActive .stamp svg {
+  transform: rotate(90deg);
+}
+
+.tag {
+  padding: 4px 12px;
+  border-radius: var(--radius-full);
+  background: var(--tone-soft);
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--tone-ink);
+}
+
+.stepTitle {
+  margin-top: 16px;
+  font-size: clamp(1.7rem, 3.3vw, 2.7rem);
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+  color: var(--color-ink);
+}
+
+.text {
+  margin-top: 12px;
+  line-height: 1.6;
+  color: var(--color-ink-soft);
+}
+
+.starts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.startBtn {
+  min-height: 40px;
+  padding: 0 16px;
+  border-radius: var(--radius-full);
+  border: 1.5px solid rgba(139, 99, 232, 0.35);
+  background: var(--color-white);
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 0.9rem;
+  color: var(--color-ink);
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.startBtn:hover {
+  border-color: var(--color-violet);
+}
+
+.startBtn[aria-pressed='true'] {
+  border-color: transparent;
+  background: linear-gradient(135deg, #8b63e8 0%, #5b35d5 100%);
+  color: var(--color-white);
+  box-shadow: 0 8px 18px rgba(91, 53, 213, 0.28);
+}
+
+.band[data-role='borrow'] .startBtn[aria-pressed='true'] {
+  background: linear-gradient(135deg, #ff9478 0%, #e2583e 100%);
+  box-shadow: 0 8px 18px rgba(226, 88, 62, 0.28);
+}
+
+/* what the step means for the side being shown */
+.perspective {
+  margin-top: 18px;
+  padding: 14px 18px 15px;
+  border-radius: 18px;
+  background: var(--tone-soft);
+}
+
+.perspective strong {
+  display: block;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 0.76rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-ink);
+}
+
+.perspective p {
+  margin-top: 4px;
+  line-height: 1.55;
+  color: var(--color-ink-soft);
+}
+
+.details {
+  margin-top: 14px;
+}
+
+.details summary {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: var(--color-ink);
+  cursor: pointer;
+}
+
+.details p {
+  margin-top: 10px;
+  font-size: 0.95rem;
+  line-height: 1.6;
+  color: var(--color-ink-soft);
+}
+
+@keyframes phone-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-7px);
+  }
+}
+
+@keyframes screen-in {
+  from {
+    opacity: 0;
+    transform: translateY(3cqw);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Tablet and mobile: the phone on top, the steps in a row to swipe    */
+/* ------------------------------------------------------------------ */
+@media (max-width: 900px) {
+  .title {
+    text-align: center;
+  }
+
+  .layout {
+    display: block;
+  }
+
+  .stage {
+    position: relative;
+    top: auto;
+    max-width: 460px;
+    margin: 0 auto;
+  }
+
+  .phoneWrap {
+    width: min(236px, 66%);
+  }
+
+  .hint {
+    display: block;
+    margin: 14px 0 4px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    text-align: center;
+    color: var(--color-ink-mute);
+  }
+
+  .steps {
+    flex-direction: row;
+    align-items: stretch;
+    gap: 14px;
+    margin: 0 calc(-1 * var(--container-pad));
+    padding: 10px var(--container-pad) 26px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+
+  .steps::-webkit-scrollbar {
+    display: none;
+  }
+
+  .step {
+    flex: 0 0 min(86%, 440px);
+    scroll-snap-align: center;
+    opacity: 0.6;
+  }
+
+  .stepActive,
+  .step:focus-within {
+    opacity: 1;
+  }
+}
+
+/* Touch screens: same fallback as the hero (iOS Safari loses the screen layer in a
+   preserve-3d context with overflow:hidden + rounded corners). The phone is rendered flat
+   and the thickness is faked with a shadow. */
+@media (hover: none) {
+  .phoneFloat,
+  .phoneSpin,
+  .phone {
+    transform-style: flat;
+  }
+
+  .phoneLayer {
+    display: none;
+  }
+
+  .phoneFace {
+    box-shadow:
+      inset 0 0 0 1px rgba(255, 255, 255, 0.6),
+      inset 0 -6px 14px rgba(70, 30, 170, 0.35),
+      4px 3px 0 #6a43d6,
+      7px 5px 0 #5a35c6;
+  }
+
+  .screen {
+    transform: translateZ(0);
+    -webkit-mask-image: -webkit-radial-gradient(white, black);
+  }
+}
