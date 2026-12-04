@@ -1,0 +1,109 @@
+/* Footer: the deep night violet of the toggles, with the arches. */
+
+.footer {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: clamp(48px, 6vw, 84px) 0 28px;
+  border-radius: clamp(28px, 4vw, 56px) clamp(28px, 4vw, 56px) 0 0;
+  background: linear-gradient(180deg, #2a2063 0%, #1a1345 100%);
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.footer :focus-visible {
+  outline-color: var(--color-white);
+}
+
+.arches {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: 0.5;
+  background-image: var(--arches);
+  background-size: 260px 260px;
+}
+
+.inner {
+  max-width: var(--container-max);
+  margin: 0 auto;
+  padding: 0 var(--container-pad);
+}
+
+.top {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) repeat(3, minmax(0, 1fr));
+  gap: clamp(28px, 4vw, 56px);
+}
+
+.brand img {
+  width: 124px;
+}
+
+.brand p {
+  max-width: 22em;
+  margin-top: 16px;
+}
+
+.column h2 {
+  margin-bottom: 14px;
+  font-size: 0.78rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #c9b6ff;
+}
+
+.column ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+}
+
+.column a {
+  display: inline-block;
+  padding: 5px 0;
+  font-family: var(--font-heading);
+  font-weight: 600;
+  color: var(--color-white);
+  transition: color 0.2s ease;
+}
+
+.column a:hover {
+  color: #ffc2a8;
+}
+
+.disclaimer {
+  margin-top: clamp(32px, 4vw, 56px);
+  padding: 16px 20px;
+  border-radius: var(--radius-md);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.06);
+  font-size: 0.9rem;
+}
+
+.bottom {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 24px;
+  margin-top: 24px;
+  font-size: 0.88rem;
+  color: rgba(255, 255, 255, 0.62);
+}
+
+.bottom p:last-child {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  color: #ffc2a8;
+}
+
+@media (max-width: 900px) {
+  .top {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .brand {
+    grid-column: 1 / -1;
+  }
+}

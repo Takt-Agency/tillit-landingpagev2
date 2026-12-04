@@ -1,0 +1,121 @@
+[
+ {
+  "id": "essentiel",
+  "title": "L’essentiel",
+  "items": [
+   {
+    "q": "TilliT est-il une banque ou un organisme de crédit ?",
+    "html": "<p>TilliT aide à organiser un prêt entre proches. Vous convenez du montant et des dates, puis vous suivez les remboursements. L’argent circule directement entre vous.</p>",
+    "roles": "pe"
+   },
+   {
+    "q": "Comment se font les versements ?",
+    "html": "<p>Vous vous versez l’argent directement, par virement ou en espèces. Vous utilisez TilliT pour noter l’accord et suivre les remboursements.</p>",
+    "roles": "pe"
+   },
+   {
+    "q": "Mon proche doit-il aussi utiliser TilliT ?",
+    "html": "<p>Oui. L’un de vous propose le prêt, l’autre le valide. Vous retrouvez ensuite les mêmes dates et le même suivi des remboursements.</p>",
+    "roles": "pe"
+   },
+   {
+    "q": "Qui peut proposer le prêt ?",
+    "html": "<p>Celui qui prête ou celui qui emprunte peut proposer le montant et les dates. L’autre peut accepter, proposer une modification ou refuser.</p>",
+    "roles": "pe"
+   },
+   {
+    "q": "Quand le prêt démarre-t-il dans TilliT ?",
+    "html": "<p>Après votre accord sur le montant et les dates, le prêteur indique qu’il a versé l’argent et l’emprunteur confirme l’avoir reçu.</p>",
+    "roles": "pe"
+   },
+   {
+    "q": "Qu’est-ce que mon proche voit de moi ?",
+    "html": "<p>Ton proche voit les informations du prêt que vous partagez : le montant, les dates et le suivi des remboursements.</p>",
+    "roles": "pe"
+   }
+  ]
+ },
+ {
+  "id": "prix",
+  "title": "Prix et montants",
+  "items": [
+   {
+    "q": "Combien coûte TilliT Note ?",
+    "html": "<p>TilliT Note coûte 0 €. Il couvre les prêts entre proches jusqu’à 1 500 €, sans frais ni abonnement.</p>",
+    "roles": "pe"
+   },
+   {
+    "q": "Quel montant peut-on organiser avec TilliT Note ?",
+    "html": "<p>TilliT Note est prévu pour les prêts entre proches jusqu’à 1 500 €.</p>",
+    "roles": "pe"
+   },
+   {
+    "q": "Peut-on demander des intérêts ?",
+    "html": "<p>Non. Les prêts organisés avec TilliT sont à 0 % d’intérêt. Ton proche rembourse la somme prêtée, sans intérêts.</p>",
+    "roles": "pe"
+   }
+  ]
+ },
+ {
+  "id": "pendant",
+  "title": "Pendant le prêt",
+  "items": [
+   {
+    "q": "Peut-on changer les dates de remboursement ?",
+    "html": "<p>L’un de vous propose une nouvelle date. L’autre peut accepter, proposer une autre date ou refuser. L’échéancier est mis à jour après accord des deux personnes.</p>",
+    "roles": "pe"
+   },
+   {
+    "q": "Et si je ne peux pas rembourser ce mois-ci ?",
+    "html": "<p>Tu peux proposer une nouvelle date à ton proche. La date change seulement si vous êtes d’accord tous les deux.</p>",
+    "roles": "e"
+   },
+   {
+    "q": "Comment signaler un remboursement ?",
+    "html": "<p>Une fois le versement effectué, tu peux le déclarer dans le suivi. Ton proche confirme la réception, et vous retrouvez tous les deux l’état du versement.</p>",
+    "roles": "e"
+   },
+   {
+    "q": "Que faire si je n’ai pas reçu le versement ?",
+    "html": "<p>Vérifie que le paiement apparaît sur ton compte avant de confirmer. Si tu ne le vois pas, signale-le à ton proche et vérifiez ensemble la date et le mode de versement.</p>",
+    "roles": "p"
+   },
+   {
+    "q": "TilliT garantit-il le remboursement ?",
+    "html": "<p>Non. TilliT vous aide à mettre le prêt au clair et à suivre ce qui a été remboursé. L’application ne rembourse pas à la place de ton proche.</p>",
+    "roles": "pe"
+   },
+   {
+    "q": "Que se passe-t-il si mon proche ne rembourse pas à temps ?",
+    "html": "<p>Vérifie d’abord la date prévue et si le versement est arrivé. Si ton proche a besoin de plus de temps, vous pouvez convenir d’une nouvelle date. TilliT ne garantit pas le remboursement.</p>",
+    "roles": "p"
+   }
+  ]
+ },
+ {
+  "id": "loi",
+  "title": "Loi et impôts",
+  "items": [
+   {
+    "q": "Où vérifier si je dois déclarer un prêt entre proches ?",
+    "html": "<p>Les démarches dépendent de ta situation et des montants cumulés sur l’année. <a href=\"https://www.service-public.gouv.fr/particuliers/vosdroits/F1059\" target=\"_blank\" rel=\"noopener noreferrer\">Consulter la fiche Service Public sur la déclaration</a>.</p>",
+    "roles": "pe"
+   },
+   {
+    "q": "Quelle différence entre une convention de prêt et une reconnaissance de dette ?",
+    "html": "<p>Une convention, ou contrat de prêt, formalise l’accord entre prêteur et emprunteur sur le montant et les modalités du remboursement. Une reconnaissance de dette est un écrit par lequel l’emprunteur reconnaît devoir une somme et s’engage à la rembourser. Elle peut aussi préciser les dates. <a href=\"https://www.service-public.gouv.fr/particuliers/vosdroits/F2975\" target=\"_blank\" rel=\"noopener noreferrer\">Voir la fiche Service Public</a>.</p>",
+    "roles": "pe"
+   },
+   {
+    "q": "TilliT Note fournit-il un document signé ?",
+    "html": "<p>TilliT Note vous aide à fixer le montant et les dates de remboursement, puis à suivre le prêt. Vous retrouvez ces informations dans le récapitulatif du prêt. TilliT Note ne génère ni convention de prêt signée ni reconnaissance de dette signée. Si vous souhaitez formaliser votre prêt par un document signé, vous pouvez le faire séparément.</p>",
+    "roles": "pe"
+   },
+   {
+    "q": "Le plafond de TilliT Note change-t-il les règles de preuve ou de déclaration ?",
+    "html": "<p>1 500 € est la limite par prêt dans TilliT Note. En France, dès 1 500 €, un écrit est en principe nécessaire pour prouver le prêt en cas de contestation. Vous pouvez aussi établir un écrit pour un montant inférieur ou égal. La déclaration fiscale suit une autre règle : plusieurs prêts peuvent être pris en compte sur une même année. <a href=\"https://www.service-public.gouv.fr/particuliers/vosdroits/F1059\" target=\"_blank\" rel=\"noopener noreferrer\">Vérifier votre situation sur Service Public</a>.</p>",
+    "roles": "pe"
+   }
+  ]
+ }
+]

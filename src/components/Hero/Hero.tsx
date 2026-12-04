@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type PointerEvent, type TouchEvent } from 'react';
+import { Link } from 'react-router-dom';
 import styles from './Hero.module.css';
 import visualStyles from './HeroVisual.module.css';
 import HeroVisual, { type Mode } from './HeroVisual';
@@ -180,14 +181,14 @@ export default function Hero() {
               </div>
 
               <div className={styles.actions} data-intro="text">
-                <a className={styles.cta} href="#waitlist">
+                <Link className={styles.cta} to="/signin">
                   Être prévenu du lancement
                   <span className={styles.ctaArrow} aria-hidden="true">
                     <svg viewBox="0 0 20 20">
                       <path d="M6.5 13.5l7-7M7.5 6.5h6v6" />
                     </svg>
                   </span>
-                </a>
+                </Link>
               </div>
 
               <p className={styles.note} data-intro="text">

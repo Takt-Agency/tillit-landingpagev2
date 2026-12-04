@@ -1,0 +1,213 @@
+/* "Comment vous versez-vous l'argent ?" Text on the left, the two people and the two flows on the right. */
+
+.section {
+  padding: clamp(56px, 7vw, 104px) 0;
+  background: var(--color-cream);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  align-items: center;
+  gap: clamp(28px, 5vw, 72px);
+}
+
+.copy {
+  display: grid;
+  gap: 16px;
+  justify-items: start;
+}
+
+.copy strong {
+  color: var(--color-ink);
+}
+
+.card {
+  --delay: 0.12s;
+  /* the frame of the loop already keeps some air above and below its lines */
+  padding: clamp(4px, 0.8vw, 10px) clamp(14px, 2.4vw, 30px);
+  border-radius: var(--radius-xl);
+}
+
+/* Everything is placed on a 600 x 360 frame, the one of the drawn loop: the two people on its
+   sides, a label on each half, TilliT in the middle. Sizes follow the width of the diagram. */
+.diagram {
+  position: relative;
+  aspect-ratio: 600 / 360;
+  container-type: inline-size;
+}
+
+.loop {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.lineOut,
+.lineBack,
+.headOut,
+.headBack {
+  fill: none;
+  stroke: var(--color-violet-deep);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.lineOut,
+.lineBack {
+  stroke-dasharray: 8 9;
+}
+
+.lineBack,
+.headBack {
+  stroke: #d9553c;
+}
+
+.coin {
+  opacity: 0;
+}
+
+.coin circle {
+  fill: var(--color-violet-deep);
+  stroke: var(--color-white);
+  stroke-width: 3;
+}
+
+.coinBack circle {
+  fill: #d9553c;
+}
+
+.coin text {
+  fill: var(--color-white);
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 17px;
+  text-anchor: middle;
+  dominant-baseline: middle;
+}
+
+/* --- The label of each half: a solid badge on its line, taller than the euro, which goes in
+   one side and comes out the other. The badge swells a little while the euro is inside. --- */
+.label {
+  position: absolute;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  padding: 1.7cqw 3.4cqw;
+  border-radius: var(--radius-full);
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: clamp(0.72rem, 2.8cqw, 1rem);
+  line-height: 1.2;
+  white-space: nowrap;
+  color: var(--color-white);
+  transition: transform 0.35s cubic-bezier(0.3, 1.4, 0.5, 1), box-shadow 0.35s ease;
+}
+
+.label[data-active] {
+  transform: translate(-50%, -50%) scale(1.07);
+}
+
+.labelOut {
+  top: calc(58 / 360 * 100%);
+  background: linear-gradient(135deg, #8b63e8 0%, #5b35d5 100%);
+  box-shadow: 0 1.4cqw 3cqw rgba(91, 53, 213, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+
+.labelOut[data-active] {
+  box-shadow: 0 1.4cqw 3.6cqw rgba(91, 53, 213, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+
+.labelBack {
+  top: calc(310 / 360 * 100%);
+  background: linear-gradient(135deg, #ff9478 0%, #e2583e 100%);
+  box-shadow: 0 1.4cqw 3cqw rgba(226, 88, 62, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+
+.labelBack[data-active] {
+  box-shadow: 0 1.4cqw 3.6cqw rgba(226, 88, 62, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+
+/* --- The two people: the avatar is centred on the loop's side --- */
+.person {
+  position: absolute;
+  top: calc(104 / 360 * 100%);
+  width: 26cqw;
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  transform: translateX(-50%);
+}
+
+.lender {
+  left: calc(80 / 600 * 100%);
+}
+
+.borrower {
+  left: calc(520 / 600 * 100%);
+}
+
+.avatar {
+  width: 15.4cqw;
+  height: 15.4cqw;
+  margin-bottom: 1.4cqw;
+  border-radius: 50%;
+  border: 0.6cqw solid var(--color-white);
+}
+
+.lender .avatar {
+  box-shadow: 0 0 0 0.45cqw var(--color-violet), 0 2cqw 4cqw rgba(91, 53, 213, 0.28);
+}
+
+.borrower .avatar {
+  box-shadow: 0 0 0 0.45cqw var(--color-coral), 0 2cqw 4cqw rgba(239, 111, 92, 0.28);
+}
+
+.name {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: clamp(0.82rem, 3.2cqw, 1.12rem);
+  line-height: 1.2;
+}
+
+.role {
+  font-size: clamp(0.66rem, 2.4cqw, 0.86rem);
+  line-height: 1.25;
+  color: var(--color-ink-mute);
+}
+
+/* --- TilliT, in the middle of the loop: it frames the loan, the money goes around it --- */
+.hub {
+  position: absolute;
+  top: calc(152 / 360 * 100%);
+  left: 50%;
+  width: max-content;
+  max-width: 46cqw;
+  transform: translate(-50%, -50%);
+  padding: 2cqw 3.4cqw;
+  border-radius: var(--radius-lg);
+  background: var(--color-violet-light);
+  font-size: clamp(0.74rem, 2.9cqw, 1rem);
+  line-height: 1.35;
+  text-align: center;
+  color: var(--color-ink-soft);
+}
+
+.hub strong {
+  font-family: var(--font-heading);
+  color: var(--color-violet-deep);
+}
+
+@media (max-width: 900px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .coin {
+    display: none;
+  }
+}

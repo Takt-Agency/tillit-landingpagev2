@@ -1,0 +1,49 @@
+import { Navigate, useParams } from 'react-router-dom';
+import page from './Page.module.css';
+import PageHero from '../components/PageHero/PageHero';
+import Prose from '../components/Prose/Prose';
+import GuideCard from '../components/GuidesTeaser/GuideCard';
+import { useTitle } from '../components/ui/useTitle';
+import { article } from '../content/guides';
+
+export default function ArticlePage() {
+  const { slug = '' } = useParams();
+  const current = article(slug);
+  useTitle(current?.title ?? 'Conseils');
+
+  if (!current) return <Navigate to="/blog" replace />;
+
+  const more = current.more.map(article).filter((a) => a !== undefined);
+
+  return (
+    <main id="contenu">
+      <article>
+        <PageHero
+          back={{ to: '/blog', label: 'Tous les guides' }}
+          eyebrow={current.time}
+          title={current.title}
+          lead={current.lead}
+          mascot
+        />
+        <div className={page.body}>
+          <div className={page.inner}>
+            <Prose html={current.html} />
+          </div>
+        </div>
+      </article>
+
+      <section className={page.more} aria-labelledby="more-title">
+        <div className={page.inner}>
+          <h2 id="more-title">À lire aussi</h2>
+          <ul className={page.cards}>
+            {more.map((a) => (
+              <li key={a.slug}>
+                <GuideCard guide={{ slug: a.slug, title: a.title, text: a.lead }} />
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+    </main>
+  );
+}

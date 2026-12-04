@@ -1,0 +1,267 @@
+/* Pieces shared by the sections and the inner pages: container, titles, buttons, cards. */
+
+.inner {
+  max-width: var(--container-max);
+  margin: 0 auto;
+  padding: 0 var(--container-pad);
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 0.74rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-violet-deep);
+}
+
+.eyebrow::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--color-coral);
+}
+
+.title {
+  font-size: clamp(1.75rem, 3.9vw, 2.8rem);
+  line-height: 1.14;
+  letter-spacing: -0.022em;
+  color: var(--color-ink);
+}
+
+.accent {
+  color: var(--color-violet-deep);
+}
+
+.lead {
+  font-size: clamp(1.02rem, 1.4vw, 1.15rem);
+  line-height: 1.6;
+  color: var(--color-ink-soft);
+}
+
+/* --- Buttons --- */
+.btn,
+.btnLight {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 54px;
+  padding: 6px 7px 6px 26px;
+  border-radius: var(--radius-full);
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 1.02rem;
+  line-height: 1.2;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.btn {
+  background: linear-gradient(135deg, #8b63e8 0%, #5b35d5 100%);
+  color: var(--color-white);
+  box-shadow: 0 12px 26px rgba(91, 53, 213, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+
+.btnLight {
+  background: linear-gradient(180deg, #ffffff 0%, #f6f2ff 100%);
+  color: var(--color-violet-deep);
+  box-shadow: 0 16px 34px rgba(25, 8, 90, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+.btn:hover,
+.btnLight:hover {
+  transform: translateY(-2px);
+}
+
+.btnArrow {
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--color-white);
+  color: var(--color-violet-deep);
+  transition: transform 0.25s ease;
+}
+
+.btnLight .btnArrow {
+  background: linear-gradient(135deg, #8b63e8 0%, #5b35d5 100%);
+  color: var(--color-white);
+}
+
+.btn:hover .btnArrow,
+.btnLight:hover .btnArrow {
+  transform: translateX(3px);
+}
+
+.btnArrow svg,
+.textLink svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.textLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 1rem;
+  color: var(--color-violet-deep);
+}
+
+.textLink svg {
+  width: 18px;
+  height: 18px;
+  transition: transform 0.2s ease;
+}
+
+.textLink:hover svg {
+  transform: translateX(4px);
+}
+
+/* --- White card --- */
+.card {
+  border-radius: var(--radius-lg);
+  border: 1px solid rgba(139, 99, 232, 0.14);
+  background: var(--color-white);
+  box-shadow: 0 16px 40px rgba(31, 26, 61, 0.07);
+}
+
+/* --- Entrance: the block rises once its section has been seen --- */
+.rise {
+  opacity: 0;
+  transform: translateY(22px);
+  transition: opacity 0.8s ease, transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
+  transition-delay: var(--delay, 0s);
+}
+
+[data-seen] .rise {
+  opacity: 1;
+  transform: none;
+}
+
+/* --- "Je prête" / "J'emprunte" --- */
+.mode {
+  position: relative;
+  display: inline-grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 5px;
+  border-radius: var(--radius-full);
+  background: linear-gradient(180deg, #2a2063 0%, #1a1345 100%);
+  box-shadow: 0 12px 28px rgba(31, 26, 61, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+.modeThumb {
+  position: absolute;
+  top: 5px;
+  bottom: 5px;
+  left: 5px;
+  width: calc(50% - 5px);
+  border-radius: var(--radius-full);
+  background: linear-gradient(135deg, #8b63e8 0%, #5b35d5 100%);
+  box-shadow: 0 6px 16px rgba(10, 4, 50, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+  transition: transform 0.5s cubic-bezier(0.3, 1.35, 0.5, 1), background 0.4s ease;
+}
+
+.mode[data-mode='borrow'] .modeThumb {
+  transform: translateX(100%);
+  background: linear-gradient(135deg, #ff9478 0%, #ef6f5c 100%);
+}
+
+.modeBtn {
+  position: relative;
+  z-index: 1;
+  min-height: 42px;
+  padding: 0 22px;
+  border-radius: var(--radius-full);
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 0.98rem;
+  white-space: nowrap;
+  color: rgba(255, 255, 255, 0.78);
+  transition: color 0.3s ease;
+}
+
+.modeBtn[aria-pressed='true'] {
+  color: var(--color-white);
+}
+
+.mode :focus-visible {
+  outline-color: var(--color-white);
+  outline-offset: -3px;
+  border-radius: var(--radius-full);
+}
+
+/* --- Question / answer --- */
+.qa {
+  border-radius: var(--radius-md);
+  border: 1px solid rgba(139, 99, 232, 0.14);
+  background: var(--color-white);
+  box-shadow: 0 8px 24px rgba(31, 26, 61, 0.05);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.qa[open] {
+  border-color: rgba(139, 99, 232, 0.4);
+  box-shadow: 0 16px 40px rgba(91, 53, 213, 0.12);
+}
+
+.qa summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px 18px 18px 22px;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 1.06rem;
+  line-height: 1.35;
+  cursor: pointer;
+  list-style: none;
+  border-radius: var(--radius-md);
+}
+
+.qa summary::-webkit-details-marker {
+  display: none;
+}
+
+/* the plus turns into a cross when the answer is open */
+.qa summary::after {
+  content: '';
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background:
+    linear-gradient(var(--color-violet-deep), var(--color-violet-deep)) center / 14px 2.4px no-repeat,
+    linear-gradient(var(--color-violet-deep), var(--color-violet-deep)) center / 2.4px 14px no-repeat,
+    var(--color-violet-light);
+  transition: transform 0.3s ease;
+}
+
+.qa[open] summary::after {
+  transform: rotate(45deg);
+}
+
+.qaBody {
+  padding: 0 22px 20px;
+  color: var(--color-ink-soft);
+}
+
+.qaBody a {
+  color: var(--color-violet-deep);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

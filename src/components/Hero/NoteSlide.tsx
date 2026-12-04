@@ -1,4 +1,5 @@
 import type { CSSProperties } from 'react';
+import { Link } from 'react-router-dom';
 import hero from './Hero.module.css';
 import styles from './NoteSlide.module.css';
 import mascot from '../../assets/mascotte-guide.webp';
@@ -47,14 +48,14 @@ export default function NoteSlide({ active }: Props) {
         </ul>
 
         <div className={hero.actions}>
-          <a className={hero.cta} href="#waitlist">
+          <Link className={hero.cta} to="/signin">
             Être prévenu du lancement
             <span className={hero.ctaArrow} aria-hidden="true">
               <svg viewBox="0 0 20 20">
                 <path d="M6.5 13.5l7-7M7.5 6.5h6v6" />
               </svg>
             </span>
-          </a>
+          </Link>
         </div>
       </div>
 

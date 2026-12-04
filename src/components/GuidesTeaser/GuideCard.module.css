@@ -1,0 +1,295 @@
+/* A guide card. On top, a little conversation: a sentence from the article as a message, the
+   other person typing an answer, and the scalloped stamp of the example cards. */
+
+/* colours of each card (same three tones as the example cards) */
+.violet {
+  --bg-a: #f0e8ff;
+  --bg-b: #e0d2fc;
+  --stamp: #a584f0;
+  --deep: #2a1a66;
+  --solid: #7448e2;
+  --text: #5b35d5;
+  --shadow: 91, 53, 213;
+}
+
+.green {
+  --bg-a: #e3f5ea;
+  --bg-b: #d0ebda;
+  --stamp: #7fcc9d;
+  --deep: #113f27;
+  --solid: #1e8a4c;
+  --text: #17703d;
+  --shadow: 30, 138, 76;
+}
+
+.coral {
+  --bg-a: #ffe7de;
+  --bg-b: #fdd3c5;
+  --stamp: #f59a84;
+  --deep: #57200f;
+  --solid: #e2583e;
+  --text: #bd412a;
+  --shadow: 224, 88, 63;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  border-radius: clamp(24px, 2.4vw, 32px);
+  border: 1px solid rgba(var(--shadow), 0.18);
+  background: var(--color-white);
+  box-shadow: 0 16px 40px rgba(31, 26, 61, 0.07);
+  transition: transform 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.2), box-shadow 0.3s ease, border-color 0.3s ease;
+}
+
+.card:hover {
+  transform: translateY(-8px);
+  border-color: rgba(var(--shadow), 0.4);
+  box-shadow: 0 30px 60px rgba(var(--shadow), 0.2);
+}
+
+/* --- The conversation --- */
+.cover {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 10px;
+  min-height: clamp(168px, 15vw, 196px);
+  padding: 22px clamp(18px, 2vw, 24px) 20px;
+  background:
+    radial-gradient(70% 60% at 100% 100%, rgba(255, 255, 255, 0.6), transparent 70%),
+    linear-gradient(160deg, var(--bg-a) 0%, var(--bg-b) 100%);
+}
+
+/* a soft disc behind the stamp, for depth */
+.cover::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  top: -70px;
+  right: -60px;
+  width: 210px;
+  height: 210px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.42);
+  transition: transform 0.6s cubic-bezier(0.2, 0.9, 0.3, 1.1);
+}
+
+.card:hover .cover::before {
+  transform: scale(1.25);
+}
+
+.bubble {
+  align-self: flex-start;
+  max-width: min(100% - 64px, 17em);
+  padding: 11px 16px 12px;
+  border-radius: 20px 20px 20px 6px;
+  background: var(--color-white);
+  box-shadow: 0 10px 24px rgba(var(--shadow), 0.18);
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 0.95rem;
+  line-height: 1.35;
+  color: var(--deep);
+  transform: rotate(-2deg);
+  transform-origin: 0 100%;
+  transition: transform 0.4s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+
+.card:hover .bubble {
+  transform: rotate(0deg) scale(1.03);
+}
+
+/* the answer being typed */
+.typing {
+  align-self: flex-end;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 34px;
+  padding: 0 14px;
+  border-radius: 18px 18px 6px 18px;
+  background: var(--solid);
+  box-shadow: 0 8px 18px rgba(var(--shadow), 0.3);
+  transition: transform 0.4s cubic-bezier(0.3, 1.4, 0.5, 1) 0.05s;
+}
+
+.card:hover .typing {
+  transform: translateY(-3px) scale(1.06);
+}
+
+.typing i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--color-white);
+  animation: typing 1.3s ease-in-out infinite;
+}
+
+.typing i:nth-child(2) {
+  animation-delay: 0.16s;
+}
+
+.typing i:nth-child(3) {
+  animation-delay: 0.32s;
+}
+
+@keyframes typing {
+  0%,
+  60%,
+  100% {
+    opacity: 0.45;
+    transform: none;
+  }
+  30% {
+    opacity: 1;
+    transform: translateY(-4px);
+  }
+}
+
+/* scalloped stamp, in the corner */
+.stamp {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: clamp(58px, 5.4vw, 70px);
+  aspect-ratio: 1;
+  transform: rotate(10deg);
+  filter: drop-shadow(0 8px 12px rgba(var(--shadow), 0.3));
+  transition: transform 0.5s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+
+.card:hover .stamp {
+  transform: rotate(-6deg) scale(1.08);
+}
+
+.stampEdge {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: var(--stamp);
+  animation: stamp-turn 26s linear infinite;
+  animation-play-state: paused;
+}
+
+.card:hover .stampEdge {
+  animation-play-state: running;
+}
+
+.stampIcon {
+  position: absolute;
+  inset: 25%;
+  width: 50%;
+  height: 50%;
+  fill: none;
+  stroke: var(--deep);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+@keyframes stamp-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* --- Theme, title, summary --- */
+.body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: clamp(18px, 2vw, 24px) clamp(20px, 2.2vw, 28px) clamp(18px, 2vw, 24px);
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 0.78rem;
+}
+
+.category {
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text);
+}
+
+.time {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--color-ink-mute);
+}
+
+.time svg {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.title {
+  font-size: clamp(1.15rem, 1.7vw, 1.35rem);
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  text-wrap: pretty;
+}
+
+.text {
+  color: var(--color-ink-soft);
+}
+
+.more {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: auto;
+  padding-top: 12px;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  color: var(--text);
+}
+
+.moreArrow {
+  flex-shrink: 0;
+  width: 42px;
+  height: 42px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--bg-a);
+  color: var(--text);
+  transition: background 0.3s ease, color 0.3s ease, transform 0.35s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+
+.moreArrow svg {
+  width: 19px;
+  height: 19px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.card:hover .moreArrow {
+  background: var(--solid);
+  color: var(--color-white);
+  transform: translateX(4px) rotate(-45deg);
+}

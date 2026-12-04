@@ -4,7 +4,7 @@ import styles from './Navbar.module.css';
 import logoViolet from '../../assets/logo-tillit-violet.webp';
 import logoWhite from '../../assets/logo-tillit-blanc.webp';
 
-type IconName = 'carnet' | 'scale' | 'alert' | 'bulb' | 'chat' | 'chevron' | 'bell';
+type IconName = 'carnet' | 'alert' | 'bulb' | 'chat' | 'chevron' | 'bell';
 
 const ICONS: Record<IconName, ReactNode> = {
   carnet: (
@@ -12,9 +12,6 @@ const ICONS: Record<IconName, ReactNode> = {
       <rect x="5.5" y="3" width="13.5" height="18" rx="2.5" />
       <path d="M9.5 3v18M3.5 8h3M3.5 12h3M3.5 16h3" />
     </>
-  ),
-  scale: (
-    <path d="M12 4v16M7.5 20h9M5 8h14M5 8l-2.5 6a2.9 2.9 0 0 0 5 0L5 8zM19 8l-2.5 6a2.9 2.9 0 0 0 5 0L19 8z" />
   ),
   alert: <path d="M12 4.5 3.5 19h17L12 4.5zM12 10v4M12 16.9v.1" />,
   bulb: (
@@ -44,24 +41,18 @@ const RESOURCES: Resource[] = [
     hint: 'Garder une trace, à deux ou à trois',
     icon: 'carnet',
   },
-  {
-    to: '/difference',
-    label: 'Partage de dépenses ou TilliT ?',
-    hint: 'Choisir le bon outil',
-    icon: 'scale',
-  },
   { to: '/recours', label: 'Si ça coince', hint: 'Quoi faire quand ça se complique', icon: 'alert' },
-  { to: '/cas-usage', label: 'Cas d’usage', hint: 'Dépanner, aider, financer un projet', icon: 'bulb' },
-  { to: '/blog', label: 'Conseils', hint: 'Prêter et emprunter sereinement', icon: 'chat' },
+  { to: '/#exemples', label: 'Cas d’usage', hint: 'Dépanner, aider, financer un projet', icon: 'bulb' },
+  { to: '/blog', label: 'Tous les conseils', hint: 'Prêter et emprunter sereinement', icon: 'chat' },
 ];
 
 const LINKS_BEFORE = [
   { to: '/notre-histoire', label: 'Pourquoi TilliT ?' },
-  { to: '/comment-ca-marche', label: 'Comment ça marche' },
+  { to: '/#parcours', label: 'Comment ça marche' },
 ];
 const LINKS_AFTER = [{ to: '/faq', label: 'FAQ' }];
 
-const CTA = { href: '/#waitlist', label: 'Être prévenu du lancement', short: 'Être prévenu' };
+const CTA = { to: '/signin', label: 'Être prévenu du lancement', short: 'Être prévenu' };
 
 const DESKTOP_HOVER_QUERY = '(hover: hover) and (min-width: 1024px)';
 const MOBILE_QUERY = '(max-width: 1023px)';
@@ -209,9 +200,16 @@ export default function Navbar() {
             <ul className={styles.list}>
               {LINKS_BEFORE.map((link) => (
                 <li key={link.to}>
-                  <NavLink to={link.to} className={linkClass} onClick={closeMenu}>
-                    {link.label}
-                  </NavLink>
+                  {link.to.includes('#') ? (
+                    // an anchor of the home page is never "the current page"
+                    <Link to={link.to} className={styles.link} onClick={closeMenu}>
+                      {link.label}
+                    </Link>
+                  ) : (
+                    <NavLink to={link.to} className={linkClass} onClick={closeMenu}>
+                      {link.label}
+                    </NavLink>
+                  )}
                 </li>
               ))}
 
@@ -267,24 +265,24 @@ export default function Navbar() {
             </ul>
 
             <div className={styles.menuFooter}>
-              <a className={styles.menuCta} href={CTA.href} onClick={closeMenu}>
+              <Link className={styles.menuCta} to={CTA.to} onClick={closeMenu}>
                 <Icon name="bell" />
                 {CTA.label}
-              </a>
+              </Link>
               <p className={styles.menuNote}>TilliT arrive bientôt sur iOS et Android.</p>
             </div>
           </nav>
 
           <div className={styles.actions}>
-            <a
+            <Link
               className={`${styles.cta} ${open ? styles.ctaHidden : ''}`}
-              href={CTA.href}
+              to={CTA.to}
               aria-label={CTA.label}
             >
               <Icon name="bell" className={styles.ctaIcon} />
               <span className={styles.ctaFull}>{CTA.label}</span>
               <span className={styles.ctaShort}>{CTA.short}</span>
-            </a>
+            </Link>
             <button
               ref={burgerRef}
               type="button"

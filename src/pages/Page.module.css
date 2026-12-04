@@ -1,0 +1,261 @@
+/* Layout shared by the inner pages, under the violet band. */
+
+.body {
+  padding: clamp(40px, 6vw, 88px) 0 clamp(56px, 7vw, 104px);
+}
+
+.inner {
+  max-width: var(--container-max);
+  margin: 0 auto;
+  padding: 0 var(--container-pad);
+}
+
+.stack {
+  display: grid;
+  gap: clamp(40px, 6vw, 80px);
+}
+
+/* status of a draft page ("Projet pour relecture") */
+.draft :global(p:first-child) strong {
+  display: inline-block;
+  padding: 5px 14px;
+  border-radius: var(--radius-full);
+  background: var(--color-coral-pale);
+  font-family: var(--font-heading);
+  font-size: 0.82rem;
+  color: #a13a26;
+}
+
+/* --- Search field + jump chips (guides, FAQ) --- */
+.tools {
+  display: grid;
+  gap: 16px;
+  margin-bottom: clamp(32px, 4vw, 56px);
+}
+
+.toolsRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 18px;
+}
+
+.search {
+  position: relative;
+  flex: 1 1 280px;
+  max-width: 520px;
+}
+
+.search svg {
+  position: absolute;
+  top: 50%;
+  left: 18px;
+  width: 20px;
+  height: 20px;
+  transform: translateY(-50%);
+  fill: none;
+  stroke: var(--color-ink-mute);
+  stroke-width: 2;
+  stroke-linecap: round;
+  pointer-events: none;
+}
+
+.search input {
+  width: 100%;
+  height: 54px;
+  padding: 0 20px 0 48px;
+  border-radius: var(--radius-full);
+  border: 1.5px solid rgba(139, 99, 232, 0.2);
+  background: var(--color-white);
+  box-shadow: 0 10px 28px rgba(31, 26, 61, 0.06);
+  font: inherit;
+  color: var(--color-ink);
+}
+
+.search input:focus {
+  outline: none;
+  border-color: var(--color-violet);
+  box-shadow: 0 0 0 4px rgba(139, 99, 232, 0.18);
+}
+
+.chips {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chips a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 16px;
+  border-radius: var(--radius-full);
+  border: 1px solid rgba(139, 99, 232, 0.22);
+  background: var(--color-white);
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 0.92rem;
+  color: var(--color-violet-deep);
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.chips a:hover {
+  background: var(--color-violet-deep);
+  color: var(--color-white);
+}
+
+/* --- A theme: its title, then its cards or its questions --- */
+.group {
+  scroll-margin-top: calc(var(--nav-top) + var(--nav-height) + 24px);
+}
+
+.group + .group {
+  margin-top: clamp(36px, 5vw, 64px);
+}
+
+.groupTitle {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 18px;
+  font-size: clamp(1.35rem, 2.4vw, 1.75rem);
+}
+
+.groupTitle::before {
+  content: '';
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--color-coral);
+}
+
+.cards {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(14px, 2vw, 24px);
+}
+
+.questions {
+  display: grid;
+  gap: 12px;
+  max-width: 880px;
+}
+
+.narrow {
+  max-width: 880px;
+  margin: 0 auto;
+}
+
+.empty {
+  padding: 28px;
+  border-radius: var(--radius-lg);
+  background: var(--color-violet-light);
+  font-family: var(--font-heading);
+  font-weight: 700;
+  text-align: center;
+  color: var(--color-violet-deep);
+}
+
+/* --- Closing block: a soft violet card with links or a button --- */
+.closing {
+  display: grid;
+  gap: 18px;
+  justify-items: start;
+  padding: clamp(26px, 4vw, 52px);
+  border-radius: var(--radius-xl);
+  background: var(--color-violet-light);
+}
+
+.closing h2 {
+  font-size: clamp(1.5rem, 3vw, 2.2rem);
+  letter-spacing: -0.02em;
+}
+
+.closing p {
+  max-width: 36em;
+  font-size: 1.1rem;
+  color: var(--color-ink-soft);
+}
+
+.linkList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.after {
+  max-width: 760px;
+  margin: clamp(28px, 4vw, 48px) auto 0;
+}
+
+/* --- "Pourquoi TilliT ?" --- */
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr);
+  gap: clamp(20px, 5vw, 72px);
+  align-items: start;
+}
+
+.split > h2 {
+  font-size: clamp(1.6rem, 3.2vw, 2.4rem);
+  letter-spacing: -0.02em;
+}
+
+.splitBody {
+  display: grid;
+  gap: 1.1em;
+  font-size: 1.1rem;
+  line-height: 1.7;
+  color: var(--color-ink-soft);
+}
+
+.splitBody a {
+  color: var(--color-violet-deep);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.sources {
+  font-size: 0.92rem;
+}
+
+/* the word reads the same both ways: one half violet, its mirror coral */
+.word {
+  justify-self: start;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: clamp(3.4rem, 9vw, 6rem);
+  line-height: 1;
+  letter-spacing: 0.02em;
+  background: linear-gradient(90deg, #5b35d5 0 50%, #ef6f5c 50% 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.more {
+  padding: clamp(40px, 6vw, 80px) 0;
+  background: var(--color-violet-light);
+  border-radius: clamp(28px, 4vw, 56px) clamp(28px, 4vw, 56px) 0 0;
+}
+
+.more h2 {
+  margin-bottom: 20px;
+  font-size: clamp(1.4rem, 2.6vw, 1.9rem);
+}
+
+@media (max-width: 760px) {
+  .cards,
+  .split {
+    grid-template-columns: 1fr;
+  }
+}
