@@ -23,6 +23,10 @@
 
   --container-max: 1240px;
   --container-pad: clamp(20px, 4vw, 48px);
+  /* Vertical rhythm of the page. Two cream sections touch: their paddings add up,
+     so each one keeps it short. Coloured bands get a little more room inside. */
+  --section-space: clamp(36px, 4.4vw, 60px);
+  --band-space: clamp(44px, 5.6vw, 80px);
   /* Floating navbar: its height and its distance from the top of the window */
   --nav-height: 64px;
   --nav-top: clamp(10px, 1.6vw, 18px);

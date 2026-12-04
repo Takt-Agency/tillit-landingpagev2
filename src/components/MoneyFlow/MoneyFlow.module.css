@@ -1,7 +1,7 @@
 /* "Comment vous versez-vous l'argent ?" Text on the left, the two people and the two flows on the right. */
 
 .section {
-  padding: clamp(56px, 7vw, 104px) 0;
+  padding: var(--section-space) 0;
   background: var(--color-cream);
 }
 

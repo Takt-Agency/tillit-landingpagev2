@@ -4,7 +4,7 @@
 
 .band {
   position: relative;
-  padding: clamp(56px, 7vw, 100px) 0 clamp(56px, 7vw, 104px);
+  padding: var(--band-space) 0;
   border-radius: clamp(32px, 5vw, 64px);
   background: linear-gradient(180deg, #f5f0ff 0%, #efe7fb 100%);
 }

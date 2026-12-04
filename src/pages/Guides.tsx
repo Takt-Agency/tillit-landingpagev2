@@ -30,6 +30,7 @@ export default function Guides() {
         eyebrow="Conseils"
         title="Avant de parler d’argent à un proche"
         lead="Des conseils courts pour prêter, demander un coup de main ou parler d’un remboursement."
+        mascot="guide"
       />
 
       <div className={page.body}>

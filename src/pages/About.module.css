@@ -1,0 +1,383 @@
+/* "Pourquoi TilliT ?": the paradox chat, the word card, the dark band, the closing card.
+   The 3D stages, anchors and cards come from components/Float3D; the two-column story
+   layout (side, lead, pillars, dark band) from Story.module.css. */
+
+/* --- "Pourquoi TilliT existe": the question that hurts, as a conversation --- */
+.chat {
+  display: grid;
+  gap: 12px;
+  padding: clamp(18px, 2.4vw, 24px);
+  background:
+    radial-gradient(90% 70% at 100% 0%, rgba(139, 99, 232, 0.1), transparent 60%),
+    radial-gradient(80% 70% at 0% 100%, rgba(239, 128, 104, 0.12), transparent 60%),
+    var(--color-white);
+}
+
+.row {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  opacity: 0;
+  transform: translateY(12px) scale(0.96);
+  transition:
+    opacity 0.45s ease,
+    transform 0.55s cubic-bezier(0.2, 0.9, 0.3, 1.25);
+}
+
+.rowOut {
+  flex-direction: row-reverse;
+  transform-origin: 100% 100%;
+}
+
+.rowIn {
+  transform-origin: 0 100%;
+  transition-delay: 0.55s;
+}
+
+.rowTyping {
+  transition-delay: 1.2s;
+}
+
+.avatar {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 2px solid var(--color-white);
+  box-shadow: 0 4px 10px -2px rgba(31, 26, 61, 0.25);
+}
+
+.rowOut .avatar {
+  background: linear-gradient(135deg, #a98bf3, #5b35d5);
+}
+
+.rowIn .avatar {
+  background: linear-gradient(135deg, #ffb39f, #ef6f5c);
+}
+
+.msg {
+  margin: 0;
+  padding: 12px 16px;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 1rem;
+  line-height: 1.35;
+}
+
+.rowOut .msg {
+  border-radius: 20px 20px 6px 20px;
+  background: linear-gradient(135deg, #8b63e8 0%, #5b35d5 100%);
+  color: var(--color-white);
+  box-shadow: 0 10px 22px -8px rgba(91, 53, 213, 0.55);
+}
+
+.rowIn .msg {
+  border-radius: 20px 20px 20px 6px;
+  background: var(--color-coral-pale);
+  color: #a13a26;
+}
+
+.typing {
+  display: inline-flex;
+  gap: 5px;
+  padding: 11px 14px;
+  border-radius: 16px 16px 6px 16px;
+  background: var(--color-violet-light);
+}
+
+.typing i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--color-violet);
+  animation: typing 1.2s ease-in-out infinite;
+}
+
+.typing i:nth-child(2) {
+  animation-delay: 0.15s;
+}
+
+.typing i:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+@keyframes typing {
+  0%,
+  60%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.5;
+  }
+  30% {
+    transform: translateY(-4px);
+    opacity: 1;
+  }
+}
+
+.seen .row {
+  opacity: 1;
+  transform: none;
+}
+
+/* --- "D'où vient le nom ?": six letters around a mirror --- */
+.wordCard {
+  display: grid;
+  gap: 4px;
+  padding: clamp(18px, 2.4vw, 24px) clamp(14px, 2vw, 20px) 18px;
+  background:
+    radial-gradient(80% 90% at 0% 0%, rgba(139, 99, 232, 0.12), transparent 70%),
+    radial-gradient(80% 90% at 100% 100%, rgba(239, 128, 104, 0.12), transparent 70%),
+    var(--color-white);
+}
+
+/* the card always sits on the dark band */
+.wordCard.wordCard {
+  border-color: transparent;
+  box-shadow: 0 28px 56px -20px rgba(0, 0, 0, 0.55);
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* no gap between the six cells: each letter stays centred on a sixth of the width,
+   where the arcs below start and end */
+.letters {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+
+.letter {
+  display: grid;
+  place-items: center;
+  margin: 0 3px;
+  aspect-ratio: 1 / 1.22;
+  border-radius: 16px;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: clamp(2rem, 3.6vw, 2.9rem);
+  line-height: 1;
+  opacity: 0;
+  transform: translateY(10px) scale(0.8);
+  transition:
+    opacity 0.4s ease,
+    transform 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.3);
+}
+
+.letter[data-half='a'] {
+  background: var(--color-violet-light);
+  color: var(--color-violet-deep);
+}
+
+.letter[data-half='b'] {
+  background: var(--color-coral-pale);
+  color: #e0583f;
+}
+
+/* the pairs appear from the middle outwards: l·l, then i·i, then t·t */
+.letter[data-pair='1'] {
+  transition-delay: 0.14s;
+}
+
+.letter[data-pair='0'] {
+  transition-delay: 0.28s;
+}
+
+.seen .letter {
+  opacity: 1;
+  transform: none;
+}
+
+/* pointing at a letter lifts it with its twin */
+.seen .letters:has([data-pair='0']:hover) [data-pair='0'],
+.seen .letters:has([data-pair='1']:hover) [data-pair='1'],
+.seen .letters:has([data-pair='2']:hover) [data-pair='2'] {
+  transform: translateY(-6px);
+  transition-delay: 0s;
+}
+
+.axis {
+  position: absolute;
+  left: 50%;
+  top: -8px;
+  bottom: -8px;
+  border-left: 2px dashed rgba(91, 53, 213, 0.35);
+  transform: translateX(-1px);
+}
+
+.arcs {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  fill: none;
+  stroke: url(#about-arc-grad);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+
+.arcs path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 0.8s 0.5s ease;
+}
+
+.arcs path:nth-of-type(2) {
+  transition-delay: 0.65s;
+}
+
+.arcs path:nth-of-type(3) {
+  transition-delay: 0.8s;
+}
+
+.seen .arcs path {
+  stroke-dashoffset: 0;
+}
+
+.meaning {
+  justify-self: center;
+  display: grid;
+  justify-items: center;
+  margin: -6px 0 0;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 1.15rem;
+  line-height: 1.3;
+  color: var(--color-ink);
+}
+
+.meaning span {
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-ink-mute);
+}
+
+/* --- Closing: violet card with the 3D objects on the right --- */
+.closing {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
+  align-items: center;
+  column-gap: clamp(16px, 4vw, 48px);
+  background:
+    radial-gradient(60% 80% at 85% 30%, rgba(255, 190, 220, 0.4), transparent 70%),
+    radial-gradient(130% 120% at 90% -10%, #a77cf6 0%, #7448e2 45%, #5a30d0 75%, #4a25b6 100%);
+  color: var(--color-white);
+  box-shadow: 0 26px 60px -22px rgba(74, 37, 182, 0.6);
+}
+
+.closing::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: 0.6;
+  background-image: var(--arches);
+  background-size: 220px 220px;
+}
+
+.closingText {
+  display: grid;
+  gap: 18px;
+  justify-items: start;
+}
+
+.closing .closingText h2 {
+  font-size: clamp(1.5rem, 3vw, 2.2rem);
+  letter-spacing: -0.02em;
+}
+
+.closing .closingText h2 span {
+  color: #ffc2a8;
+}
+
+.closing .closingText p {
+  max-width: 36em;
+  font-size: 1.1rem;
+  color: rgba(255, 255, 255, 0.88);
+}
+
+.closing :focus-visible {
+  outline-color: var(--color-white);
+}
+
+.closingStage {
+  width: 100%;
+  max-width: 340px;
+  justify-self: center;
+  aspect-ratio: 1;
+}
+
+.closingRing {
+  inset: 12%;
+  border-radius: 50%;
+  border: 2px dashed rgba(255, 255, 255, 0.28);
+  animation: spin 40s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* the mascot making a heart with its hands, in the middle of the ring */
+.closingMascot {
+  left: 17%;
+  top: 12%;
+  z-index: 1;
+  width: 66%;
+  height: auto;
+}
+
+.closingCheck {
+  left: 68%;
+  top: 6%;
+  width: 22%;
+}
+
+.closingCoin {
+  left: 6%;
+  top: 66%;
+  width: 21%;
+}
+
+@media (max-width: 760px) {
+  .closing {
+    grid-template-columns: 1fr;
+  }
+
+  .closingStage {
+    order: -1;
+    max-width: 220px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .typing i,
+  .closingRing {
+    animation: none;
+  }
+
+  .row,
+  .letter {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  .arcs path {
+    stroke-dashoffset: 0;
+    transition: none;
+  }
+
+}

@@ -9,7 +9,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 const VIOLET = 0x8b63e8;
 const VIOLET_DEEP = 0x5b35d5;
 
-type AnchorName = 'clock' | 'check' | 'bell';
+type AnchorName = 'clock' | 'check' | 'bell' | 'heart' | 'coin' | 'bubble';
 
 export type SceneItem = {
   name: AnchorName;
@@ -161,16 +161,117 @@ function buildBell() {
   return g;
 }
 
+// --- "Pourquoi TilliT ?" objects: heart, coin, speech bubble --------------------
+/** Heart outline (classic parametric curve), about 2 units wide, centred on the origin. */
+function heartShape(scale = 1) {
+  const pts: THREE.Vector2[] = [];
+  for (let i = 0; i < 96; i++) {
+    const t = (i / 96) * Math.PI * 2;
+    const x = 16 * Math.sin(t) ** 3;
+    const y = 13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t);
+    pts.push(new THREE.Vector2((x / 16) * scale, ((y + 2.5) / 16) * scale));
+  }
+  return new THREE.Shape(pts);
+}
+
+function heartGeometry(scale: number, depth: number, bevel: number) {
+  const geo = new THREE.ExtrudeGeometry(heartShape(scale), {
+    depth,
+    bevelEnabled: true,
+    bevelThickness: bevel,
+    bevelSize: bevel * 0.8,
+    bevelSegments: 6,
+    curveSegments: 48,
+  });
+  geo.center();
+  return geo;
+}
+
+function buildHeart() {
+  const g = new THREE.Group();
+  const heart = new THREE.Mesh(
+    heartGeometry(0.92, 0.34, 0.2),
+    // deeper than the brand coral: the lights and the tone mapping wash it out to peach otherwise
+    glossy(0xe23a22, { roughness: 0.3, clearcoatRoughness: 0.2, emissive: 0x8a1505, emissiveIntensity: 0.3 }),
+  );
+  g.add(heart);
+  g.rotation.set(0.1, -0.36, 0.14);
+  g.userData.beat = heart;
+  return g;
+}
+
+function buildCoin() {
+  const g = new THREE.Group();
+  const gold = new THREE.MeshPhysicalMaterial({
+    color: 0xffc24d,
+    metalness: 0.55,
+    roughness: 0.26,
+    clearcoat: 0.8,
+    clearcoatRoughness: 0.15,
+  });
+  const body = new THREE.Mesh(new THREE.CylinderGeometry(0.92, 0.92, 0.26, 72), gold);
+  body.rotation.x = Math.PI / 2;
+  const rimGeo = new THREE.TorusGeometry(0.84, 0.07, 16, 72);
+  const relief = new THREE.MeshPhysicalMaterial({ color: 0xffd77a, metalness: 0.5, roughness: 0.3, clearcoat: 1 });
+  const heartGeo = heartGeometry(0.4, 0.04, 0.04);
+  for (const side of [1, -1]) {
+    const rim = new THREE.Mesh(rimGeo, relief);
+    rim.position.z = 0.13 * side;
+    const heart = new THREE.Mesh(heartGeo, relief);
+    heart.position.z = 0.15 * side;
+    if (side < 0) heart.rotation.y = Math.PI;
+    g.add(rim, heart);
+  }
+  g.add(body);
+  g.rotation.set(-0.16, 0.5, -0.1);
+  return g;
+}
+
+function buildBubble() {
+  const g = new THREE.Group();
+  const white = new THREE.MeshPhysicalMaterial({
+    color: 0xfbf9ff,
+    roughness: 0.32,
+    clearcoat: 0.7,
+    clearcoatRoughness: 0.2,
+  });
+  const box = new THREE.Mesh(new RoundedBoxGeometry(2, 1.42, 0.5, 6, 0.36), white);
+  const tailShape = new THREE.Shape();
+  tailShape.moveTo(-0.62, -0.5);
+  tailShape.lineTo(-0.86, -1.02);
+  tailShape.lineTo(-0.2, -0.6);
+  const tailGeo = new THREE.ExtrudeGeometry(tailShape, {
+    depth: 0.22, bevelEnabled: true, bevelThickness: 0.08, bevelSize: 0.06, bevelSegments: 4,
+  });
+  tailGeo.translate(0, 0, -0.11);
+  const tail = new THREE.Mesh(tailGeo, white);
+  const violet = glossy(VIOLET);
+  const dots = [-0.5, 0, 0.5].map((x) => {
+    const d = new THREE.Mesh(new THREE.SphereGeometry(0.16, 24, 16), violet);
+    d.position.set(x, 0, 0.3);
+    return d;
+  });
+  g.add(box, tail, ...dots);
+  g.rotation.set(0.14, -0.4, 0.08);
+  g.userData.dots = dots;
+  return g;
+}
+
 const BUILDERS: Record<AnchorName, () => THREE.Group> = {
   clock: buildClock,
   check: buildCheck,
   bell: buildBell,
+  heart: buildHeart,
+  coin: buildCoin,
+  bubble: buildBubble,
 };
 
 // --- Scene -------------------------------------------------------------------
 export function createScene(
   container: HTMLElement,
-  { reducedMotion = false, canvasClass = '' } = {},
+  // glow: soft halo behind each object; turn it off on light backgrounds (it is additive,
+  // so invisible there) and when the objects sit close to the edge of the canvas
+  { reducedMotion = false, canvasClass = '', glow: withGlow = true } = {},
 ): Scene3D | null {
   const anchors = [...container.querySelectorAll<HTMLElement>('[data-anchor]')].filter(
     (el) => (el.dataset.anchor ?? '') in BUILDERS,
@@ -231,6 +332,7 @@ export function createScene(
     );
     glow.position.z = -0.8;
     glow.scale.setScalar(3.4);
+    glow.visible = withGlow;
     root.add(glow, obj);
     root.scale.setScalar(0.0001);
     scene.add(root);
@@ -289,6 +391,17 @@ export function createScene(
         0.32 * Math.min(1, p) * (0.85 + Math.sin(t * 1.6 + it.phase) * 0.15);
       if (it.name === 'clock') it.obj.userData.minute.rotation.z = -t * 0.22;
       if (it.name === 'bell') it.obj.userData.swing.rotation.z = Math.sin(t * 2.4) * 0.08 * p;
+      if (it.name === 'heart') {
+        // heartbeat: two quick pulses, then a rest
+        const beat = Math.max(0, Math.sin(t * 2.6)) ** 10 + 0.6 * Math.max(0, Math.sin(t * 2.6 - 0.9)) ** 10;
+        it.obj.userData.beat.scale.setScalar(1 + beat * 0.08);
+      }
+      if (it.name === 'bubble') {
+        // the three dots of someone typing
+        (it.obj.userData.dots as THREE.Mesh[]).forEach((d, k) => {
+          d.position.y = Math.max(0, Math.sin(t * 4.2 - k * 0.8)) * 0.14;
+        });
+      }
     }
     renderer.render(scene, camera);
     needsRender = false;

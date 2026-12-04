@@ -5,6 +5,17 @@ import Prose from '../components/Prose/Prose';
 import GuideCard from '../components/GuidesTeaser/GuideCard';
 import { useTitle } from '../components/ui/useTitle';
 import { article } from '../content/guides';
+import type { MascotName } from '../components/ui/mascots';
+
+/** The situation of the mascot that goes with each guide. */
+const ARTICLE_MASCOT: Record<string, MascotName> = {
+  'preter-avant-virement': 'signature',
+  'preter-ou-donner': 'desaccord',
+  'demander-de-l-argent': 'inquiete',
+  'dire-non': 'grave',
+  'imprevu-echeancier': 'reamenagee',
+  'remboursement-tarde': 'relance-douce',
+};
 
 export default function ArticlePage() {
   const { slug = '' } = useParams();
@@ -23,7 +34,7 @@ export default function ArticlePage() {
           eyebrow={current.time}
           title={current.title}
           lead={current.lead}
-          mascot
+          mascot={ARTICLE_MASCOT[current.slug] ?? 'guide-1'}
         />
         <div className={page.body}>
           <div className={page.inner}>

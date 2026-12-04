@@ -1,0 +1,86 @@
+/* A message ready to send (see MessageCard.tsx). The selectors are doubled on purpose:
+   these paragraphs can sit inside a text column that styles its own p. */
+
+.note {
+  display: grid;
+  gap: 12px;
+  padding: 18px;
+  border-radius: var(--radius-lg);
+  background:
+    radial-gradient(90% 80% at 0% 100%, rgba(239, 128, 104, 0.16), transparent 60%),
+    var(--color-violet-light);
+}
+
+.note .label {
+  justify-self: start;
+  margin: 0;
+  padding: 5px 12px;
+  border-radius: var(--radius-full);
+  background: var(--color-white);
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 0.8rem;
+  line-height: 1.4;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-violet-deep);
+}
+
+.note .msg {
+  justify-self: end;
+  max-width: 94%;
+  margin: 0;
+  padding: 14px 18px;
+  border-radius: 22px 22px 6px 22px;
+  background: linear-gradient(135deg, #8b63e8 0%, #5b35d5 100%);
+  box-shadow: 0 12px 24px -10px rgba(91, 53, 213, 0.6);
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 1.04rem;
+  line-height: 1.4;
+  color: var(--color-white);
+}
+
+.copy {
+  justify-self: end;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 16px 0 12px;
+  border: 1px solid rgba(139, 99, 232, 0.25);
+  border-radius: var(--radius-full);
+  background: var(--color-white);
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 0.9rem;
+  color: var(--color-violet-deep);
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.copy:hover {
+  background: var(--color-violet-deep);
+  border-color: var(--color-violet-deep);
+  color: var(--color-white);
+}
+
+.copy svg {
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.copied,
+.copied:hover {
+  background: #e3f5ea;
+  border-color: transparent;
+  color: var(--color-green);
+}

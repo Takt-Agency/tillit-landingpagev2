@@ -25,7 +25,10 @@ export default function App() {
         <Route path="/recours" element={<Recours />} />
         <Route path="/confiance" element={<CarnetTiers />} />
         <Route path="/faq" element={<Faq />} />
-        <Route path="/signin" element={<SignInPage />} />
+        {/* the waiting list (its component is still called SignIn) */}
+        <Route path="/liste-attente" element={<SignInPage />} />
+        {/* former address of the waiting list: old links keep working */}
+        <Route path="/signin" element={<Navigate to="/liste-attente" replace />} />
         <Route path="/mentions-legales" element={<Legal key="mentions" slug="mentions-legales" />} />
         <Route path="/confidentialite" element={<Legal key="confidentialite" slug="confidentialite" />} />
         <Route path="/conditions" element={<Legal key="conditions" slug="conditions" />} />

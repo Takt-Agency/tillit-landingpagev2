@@ -2,9 +2,14 @@ import type { CSSProperties } from 'react';
 import { Link } from 'react-router-dom';
 import hero from './Hero.module.css';
 import styles from './NoteSlide.module.css';
-import mascot from '../../assets/mascotte-guide.webp';
+// "Guide" pose, pointing at the phone and its three steps
+import mascot from '../../assets/mascottes/guide-1.webp';
 
-const FEATURES = ['Échéancier partagé', 'Suivi des remboursements', 'Rappels automatiques'];
+const FEATURES = [
+  { title: 'Échéancier partagé', text: 'Montant et dates fixés ensemble' },
+  { title: 'Suivi des remboursements', text: 'Tout au même endroit' },
+  { title: 'Rappels automatiques', text: 'Plus besoin de relancer' },
+];
 
 type Props = {
   /** true while this slide is the one on screen: plays the entrance of the illustration */
@@ -38,17 +43,18 @@ export default function NoteSlide({ active }: Props) {
 
         <ul className={styles.features}>
           {FEATURES.map((f) => (
-            <li key={f}>
+            <li key={f.title}>
               <svg viewBox="0 0 16 16" aria-hidden="true">
                 <path d="M3.5 8.5l3 3 6-7" />
               </svg>
-              {f}
+              <b>{f.title}</b>
+              <span>{f.text}</span>
             </li>
           ))}
         </ul>
 
-        <div className={hero.actions}>
-          <Link className={hero.cta} to="/signin">
+        <div className={`${hero.actions} ${styles.actions}`}>
+          <Link className={hero.cta} to="/liste-attente">
             Être prévenu du lancement
             <span className={hero.ctaArrow} aria-hidden="true">
               <svg viewBox="0 0 20 20">
@@ -56,7 +62,15 @@ export default function NoteSlide({ active }: Props) {
               </svg>
             </span>
           </Link>
+          <Link className={styles.more} to="/faq">
+            Questions fréquentes
+          </Link>
         </div>
+
+        <p className={hero.note}>
+          Sans intérêt, et l’argent ne passe jamais par TilliT&nbsp;: il va directement de l’un
+          à l’autre.
+        </p>
       </div>
 
       {/* Illustration: decorative. Placed in the same 680 × 690 box as the first slide.
@@ -81,7 +95,7 @@ export default function NoteSlide({ active }: Props) {
         <div className={styles.mascotPos}>
           <div className={styles.mascotIn}>
             <span className={styles.floorShadow} />
-            <img className={styles.mascot} src={mascot} alt="" width={900} height={733} decoding="async" />
+            <img className={styles.mascot} src={mascot} alt="" width={900} height={712} decoding="async" />
           </div>
         </div>
 
@@ -99,6 +113,22 @@ export default function NoteSlide({ active }: Props) {
 
         <div className={styles.stickerPos}>
           <span className={styles.sticker}>Jusqu’à 1&nbsp;500&nbsp;€</span>
+        </div>
+
+        {/* small notification card: fills the low corner, echoes "suivi des remboursements" */}
+        <div className={styles.toastPos}>
+          <div className={styles.toast}>
+            <span className={styles.toastIcon}>
+              <svg viewBox="0 0 16 16">
+                <path d="M3.5 8.5l3 3 6-7" />
+              </svg>
+            </span>
+            <span className={styles.toastText}>
+              <b>Remboursement reçu</b>
+              <small>Échéance 2 sur 3</small>
+            </span>
+            <strong className={styles.toastAmount}>+50&nbsp;€</strong>
+          </div>
         </div>
 
         <svg className={`${styles.sparkle} ${styles.sparkleA}`} viewBox="0 0 40 50">

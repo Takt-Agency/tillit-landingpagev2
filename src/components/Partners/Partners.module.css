@@ -6,7 +6,7 @@
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  padding: clamp(40px, 5vw, 72px) 0 clamp(56px, 7vw, 96px);
+  padding: var(--section-space) 0;
   background: var(--color-cream);
 }
 

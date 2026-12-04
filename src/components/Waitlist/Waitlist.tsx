@@ -7,7 +7,7 @@ import mascot from '../../assets/mascotte-attente.webp';
 
 /**
  * "TilliT arrive bientôt." A slim banner, like a newsletter block: the pitch, and one button
- * that leads to the waiting list (/signin), where the form lives.
+ * that leads to the waiting list (/liste-attente), where the form lives.
  */
 export default function Waitlist() {
   const [ref, seen] = useSeen<HTMLElement>(0.3);
@@ -45,7 +45,7 @@ export default function Waitlist() {
           </div>
 
           <div className={styles.action}>
-            <Link to="/signin" className={ui.btnLight}>
+            <Link to="/liste-attente" className={ui.btnLight}>
               Être prévenu du lancement
               <span className={ui.btnArrow}>
                 <Arrow />

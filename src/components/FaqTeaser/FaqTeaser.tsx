@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import styles from './FaqTeaser.module.css';
 import Arrow from '../ui/Arrow';
 import { useSeen } from '../ui/useSeen';
+import { MASCOTS } from '../ui/mascots';
 
 /** The questions shown as bubbles (the space before "?" never breaks). */
 const PREVIEW = [
@@ -45,6 +46,7 @@ export default function FaqTeaser() {
           </Link>
         </div>
 
+        <div className={styles.side}>
         <ul className={styles.bubbles}>
           {PREVIEW.map((item, i) => (
             <li
@@ -66,6 +68,17 @@ export default function FaqTeaser() {
             </li>
           ))}
         </ul>
+        {/* the mascot, ready to answer */}
+        <img
+          className={styles.mascot}
+          src={MASCOTS.attentive.src}
+          alt=""
+          width={MASCOTS.attentive.width}
+          height={MASCOTS.attentive.height}
+          loading="lazy"
+          decoding="async"
+        />
+        </div>
       </div>
     </section>
   );

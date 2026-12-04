@@ -104,10 +104,20 @@
   color: rgba(255, 255, 255, 0.9);
 }
 
+/* any situation of the mascot, wide or tall */
 .mascot {
   justify-self: center;
-  width: min(100%, 320px);
+  width: auto;
+  height: auto;
+  max-width: min(100%, 340px);
+  max-height: 330px;
   filter: drop-shadow(0 24px 30px rgba(25, 8, 90, 0.35));
+  animation: page-hero-in 0.8s 0.15s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.visual {
+  justify-self: center;
+  width: min(100%, 420px);
   animation: page-hero-in 0.8s 0.15s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
 
@@ -116,7 +126,8 @@
     grid-template-columns: 1fr;
   }
 
-  .mascot {
+  .mascot,
+  .visual {
     display: none;
   }
 }

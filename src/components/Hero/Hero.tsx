@@ -181,7 +181,7 @@ export default function Hero() {
               </div>
 
               <div className={styles.actions} data-intro="text">
-                <Link className={styles.cta} to="/signin">
+                <Link className={styles.cta} to="/liste-attente">
                   Être prévenu du lancement
                   <span className={styles.ctaArrow} aria-hidden="true">
                     <svg viewBox="0 0 20 20">

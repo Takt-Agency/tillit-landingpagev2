@@ -1,0 +1,162 @@
+/* Floating 3D objects on the inner pages ("Pourquoi TilliT ?", "Si ça coince").
+   The objects (Three.js, see components/ui/useScene3D) are anchored on [data-anchor] boxes;
+   the SVG inside each box is the fallback, hidden once the 3D is live (.ready). */
+
+/* --- A stage: every child is placed by hand, the canvas covers it --- */
+.stage {
+  position: relative;
+}
+
+.stage > * {
+  position: absolute;
+}
+
+.canvas {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.anchor {
+  position: absolute;
+  z-index: 3;
+  aspect-ratio: 1;
+  pointer-events: none;
+}
+
+/* no CSS filter here: Safari iOS can paint filtered moving layers as grey boxes */
+.fallback {
+  width: 100%;
+  height: 100%;
+  animation: bob 5s ease-in-out infinite;
+}
+
+.anchor:nth-of-type(2n) .fallback {
+  animation-delay: -1.7s;
+}
+
+.anchor:nth-of-type(3n) .fallback {
+  animation-delay: -3.2s;
+}
+
+.ready .fallback {
+  visibility: hidden;
+}
+
+@keyframes bob {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-3deg);
+  }
+  50% {
+    transform: translateY(-7px) rotate(3deg);
+  }
+}
+
+/* --- Page hero: the mascot and its phone, three objects around --- */
+.hero {
+  width: 100%;
+  aspect-ratio: 1 / 1.02;
+}
+
+.heroGlow {
+  left: 8%;
+  top: 30%;
+  width: 84%;
+  height: 66%;
+  z-index: 0;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 214, 240, 0.42), rgba(186, 150, 255, 0.16) 62%, transparent);
+}
+
+/* any situation of the mascot, wide or tall: centred on the floor of the stage, as big as fits
+   under the two objects of the top corners */
+.heroMascot {
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1;
+  margin: 0 auto;
+  width: auto;
+  height: auto;
+  max-width: 86%;
+  max-height: 76%;
+}
+
+/* anchors keep ~0.36 × their width inside the stage: the 3D glow is not cut by the canvas edge */
+.heroTopLeft {
+  left: 10%;
+  top: 10%;
+  width: 26%;
+}
+
+.heroTopRight {
+  left: 68%;
+  top: 9%;
+  width: 22%;
+}
+
+.heroBottomLeft {
+  left: 6%;
+  top: 71%;
+  width: 15%;
+}
+
+/* --- A card with one 3D object resting on its bottom corner --- */
+.float {
+  position: relative;
+  max-width: 440px;
+  padding-bottom: 42px;
+}
+
+.card {
+  border-radius: var(--radius-xl);
+  /* colour only: a page may add its own gradient on top, whatever the order of the stylesheets */
+  background-color: var(--color-white);
+  border: 1px solid rgba(139, 99, 232, 0.14);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.9) inset,
+    0 28px 56px -24px rgba(61, 31, 160, 0.32);
+}
+
+/* kept away from the edges of the stage: the object bobs, beats and follows the pointer,
+   and the canvas would cut whatever leaves it */
+.cornerLeft,
+.cornerRight {
+  bottom: 16px;
+  width: 72px;
+}
+
+.cornerLeft {
+  left: 16px;
+}
+
+.cornerRight {
+  right: 16px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fallback {
+    animation: none;
+  }
+}
+
+/* the object on the top right corner instead of a bottom one */
+.float.floatTop {
+  padding-top: 42px;
+  padding-bottom: 0;
+}
+
+.cornerTopRight {
+  top: 16px;
+  right: 16px;
+  width: 72px;
+}
+
+/* a card without any 3D object: no room kept for it */
+.float.floatBare {
+  padding-bottom: 0;
+}

@@ -2,7 +2,7 @@
    The toggle shows each loan from the lender's side or the borrower's: the cards turn over. */
 
 .section {
-  padding: clamp(40px, 5vw, 72px) 0 clamp(64px, 8vw, 112px);
+  padding: var(--section-space) 0;
   background: var(--color-cream);
   overflow: hidden;
 }

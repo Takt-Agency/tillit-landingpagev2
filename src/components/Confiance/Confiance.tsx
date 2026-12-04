@@ -49,30 +49,86 @@ const BORROW = [
   'Merci encore de m’avoir dépanné.',
 ];
 
-/** French spacing: “?”, “!” and “€” never start a line on their own. */
-const nb = (s: string) => s.replace(/ ([?!€])/g, ' $1');
-
-type Row = { side: 'lend' | 'borrow'; messages: string[]; seconds: number; reverse: boolean };
-
-// The two voices alternate, each row drifting the opposite way to the one above
-const ROWS: Row[] = [
-  { side: 'lend', messages: LEND.slice(0, 10), seconds: 74, reverse: false },
-  { side: 'borrow', messages: BORROW.slice(0, 10), seconds: 88, reverse: true },
-  { side: 'lend', messages: LEND.slice(10), seconds: 80, reverse: false },
-  { side: 'borrow', messages: BORROW.slice(10), seconds: 92, reverse: true },
+/** The people who write them: an initial and a colour each (avatars). */
+const PEOPLE = [
+  { name: 'Lucas', color: '#ef8068' },
+  { name: 'Emma', color: '#8b63e8' },
+  { name: 'Thomas', color: '#3f8fe0' },
+  { name: 'Nina', color: '#1e8a4c' },
+  { name: 'Inès', color: '#e0559a' },
+  { name: 'Karim', color: '#f0a23b' },
+  { name: 'Léa', color: '#5b35d5' },
+  { name: 'Yanis', color: '#2a9d8f' },
 ];
+
+/** Small tilts, repeated along a row: the cards look laid by hand. */
+const TILTS = [-3, 2, -1.5, 2.8, -2.2, 1.2, -0.8, 2.4];
+
+/** French spacing: “?”, “!” and “€” never start a line on their own. */
+const nb = (s: string) => s.replace(/ ([?!€])/g, ' $1');
+
+type Side = 'lend' | 'borrow';
+type Message = { side: Side; text: string };
+type Row = { messages: Message[]; seconds: number; reverse: boolean };
+
+/** The two voices alternate inside a row, like a conversation. */
+const mix = (lend: string[], borrow: string[]): Message[] =>
+  lend.flatMap((text, i) => [
+    { side: 'lend' as const, text },
+    ...(borrow[i] ? [{ side: 'borrow' as const, text: borrow[i] }] : []),
+  ]);
+
+// One row above the title, one below, drifting in opposite directions
+const ROWS: Row[] = [
+  { messages: mix(LEND.slice(0, 10), BORROW.slice(0, 10)), seconds: 150, reverse: false },
+  { messages: mix(LEND.slice(10), BORROW.slice(10)), seconds: 165, reverse: true },
+];
+
+function Bubbles({ row, index }: { row: Row; index: number }) {
+  return (
+    <div className={styles.row} style={{ '--i': index } as CSSProperties}>
+      <div
+        className={`${styles.track} ${row.reverse ? styles.trackReverse : ''}`}
+        style={{ '--duration': `${row.seconds}s` } as CSSProperties}
+      >
+        {/* the second copy only closes the loop: hidden from assistive tech */}
+        {[false, true].map((copy) => (
+          <ul key={String(copy)} className={styles.group} aria-hidden={copy || undefined}>
+            {row.messages.map((m, i) => {
+              const person = PEOPLE[(i + index * 3) % PEOPLE.length];
+              return (
+                <li
+                  key={m.text}
+                  className={`${styles.bubble} ${styles[m.side]}`}
+                  style={{ '--tilt': `${TILTS[(i + index * 2) % TILTS.length]}deg` } as CSSProperties}
+                >
+                  <span
+                    className={styles.avatar}
+                    style={{ '--c': person.color } as CSSProperties}
+                    aria-hidden="true"
+                  >
+                    {person.name[0]}
+                  </span>
+                  <span className={styles.text}>{nb(m.text)}</span>
+                </li>
+              );
+            })}
+          </ul>
+        ))}
+      </div>
+    </div>
+  );
+}
 
 export default function Confiance() {
   const rootRef = useRef<HTMLElement>(null);
-  const wallRef = useRef<HTMLDivElement>(null);
-  // `seen` latches once (entrance); `running` follows the wall in and out of view
+  // `seen` latches once (entrance); `running` follows the section in and out of view
   const [seen, setSeen] = useState(false);
   const [running, setRunning] = useState(false);
 
   useEffect(() => {
     const root = rootRef.current;
-    const wall = wallRef.current;
-    if (!root || !wall) return;
+    if (!root) return;
     if (!('IntersectionObserver' in window)) {
       setSeen(true);
       setRunning(true);
@@ -91,7 +147,7 @@ export default function Confiance() {
       rootMargin: '120px 0px',
     });
     reveal.observe(root);
-    play.observe(wall);
+    play.observe(root);
     return () => {
       reveal.disconnect();
       play.disconnect();
@@ -105,8 +161,17 @@ export default function Confiance() {
       ref={rootRef}
       aria-labelledby="confiance-title"
       data-seen={seen || undefined}
+      data-running={running || undefined}
     >
       <div className={styles.arcs} aria-hidden="true" />
+
+      <div
+        className={styles.wall}
+        role="group"
+        aria-label="Ce qu’on s’écrit quand on se prête de l’argent entre proches"
+      >
+        <Bubbles row={ROWS[0]} index={0} />
+      </div>
 
       <div className={styles.inner}>
         <h2 id="confiance-title" className={styles.title}>
@@ -115,39 +180,14 @@ export default function Confiance() {
             On lui donne <span className={styles.framed}>un cadre.</span>
           </span>
         </h2>
-
       </div>
 
       <div
         className={styles.wall}
-        ref={wallRef}
         role="group"
-        aria-label="Ce qu’on s’écrit quand on se prête de l’argent entre proches"
-        data-running={running || undefined}
+        aria-label="Ce qu’on s’écrit quand on se prête de l’argent entre proches (suite)"
       >
-        {ROWS.map((row, i) => (
-          <div
-            key={i}
-            className={`${styles.row} ${styles[row.side]}`}
-            style={{ '--i': i } as CSSProperties}
-          >
-            <div
-              className={`${styles.track} ${row.reverse ? styles.trackReverse : ''}`}
-              style={{ '--duration': `${row.seconds}s` } as CSSProperties}
-            >
-              {/* the second copy only closes the loop: hidden from assistive tech */}
-              {[false, true].map((copy) => (
-                <ul key={String(copy)} className={styles.group} aria-hidden={copy || undefined}>
-                  {row.messages.map((m) => (
-                    <li key={m} className={styles.bubble}>
-                      {nb(m)}
-                    </li>
-                  ))}
-                </ul>
-              ))}
-            </div>
-          </div>
-        ))}
+        <Bubbles row={ROWS[1]} index={1} />
       </div>
     </section>
   );

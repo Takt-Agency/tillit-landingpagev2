@@ -4,7 +4,7 @@ import styles from './Navbar.module.css';
 import logoViolet from '../../assets/logo-tillit-violet.webp';
 import logoWhite from '../../assets/logo-tillit-blanc.webp';
 
-type IconName = 'carnet' | 'alert' | 'bulb' | 'chat' | 'chevron' | 'bell';
+type IconName = 'carnet' | 'alert' | 'chat' | 'chevron' | 'bell';
 
 const ICONS: Record<IconName, ReactNode> = {
   carnet: (
@@ -14,9 +14,6 @@ const ICONS: Record<IconName, ReactNode> = {
     </>
   ),
   alert: <path d="M12 4.5 3.5 19h17L12 4.5zM12 10v4M12 16.9v.1" />,
-  bulb: (
-    <path d="M9.5 18h5M10.5 21h3M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1.1 2.2h5c.1-1 .5-1.7 1.1-2.2A6 6 0 0 0 12 3z" />
-  ),
   chat: (
     <path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7a2.5 2.5 0 0 1-2.5 2.5H11l-4.5 3.5V16A2.5 2.5 0 0 1 4 13.5v-7z" />
   ),
@@ -42,7 +39,6 @@ const RESOURCES: Resource[] = [
     icon: 'carnet',
   },
   { to: '/recours', label: 'Si ça coince', hint: 'Quoi faire quand ça se complique', icon: 'alert' },
-  { to: '/#exemples', label: 'Cas d’usage', hint: 'Dépanner, aider, financer un projet', icon: 'bulb' },
   { to: '/blog', label: 'Tous les conseils', hint: 'Prêter et emprunter sereinement', icon: 'chat' },
 ];
 
@@ -52,7 +48,7 @@ const LINKS_BEFORE = [
 ];
 const LINKS_AFTER = [{ to: '/faq', label: 'FAQ' }];
 
-const CTA = { to: '/signin', label: 'Être prévenu du lancement', short: 'Être prévenu' };
+const CTA = { to: '/liste-attente', label: 'Être prévenu du lancement', short: 'Être prévenu' };
 
 const DESKTOP_HOVER_QUERY = '(hover: hover) and (min-width: 1024px)';
 const MOBILE_QUERY = '(max-width: 1023px)';

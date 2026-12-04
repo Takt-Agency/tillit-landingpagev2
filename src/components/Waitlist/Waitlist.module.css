@@ -3,7 +3,7 @@
 
 .section {
   /* room above for the mascot, which sticks out of the banner */
-  padding: clamp(64px, 8vw, 104px) 0 clamp(56px, 7vw, 96px);
+  padding: calc(var(--section-space) + 16px) 0 var(--section-space);
   background: var(--color-cream);
 }
 

@@ -32,6 +32,7 @@ export default function Faq() {
         eyebrow="FAQ"
         title="Questions fréquentes"
         lead="Ce qu’il faut savoir pour prêter ou emprunter avec TilliT Note."
+        mascot="attentive"
       />
 
       <div className={page.body}>

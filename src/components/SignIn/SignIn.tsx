@@ -4,7 +4,7 @@ import s from './SignIn.module.css';
 import SignInVisual from './SignInVisual';
 import { useSignInMotion } from './useSignInMotion';
 import { joinWaitlist } from '../../lib/waitlist';
-import mascotThanks from '../../assets/mascotte-merci.webp';
+import { MASCOTS } from '../ui/mascots';
 
 const c = (names: string) => names.split(' ').map((n) => s[n]).join(' ');
 
@@ -164,7 +164,13 @@ export default function SignIn() {
             </form>
 
             <div className={c('success')} role="status" hidden={done === null}>
-              <img src={mascotThanks} alt="" className={c('success-mascot')} width="360" height="418" />
+              <img
+                src={MASCOTS.merci.src}
+                alt=""
+                className={c('success-mascot')}
+                width={MASCOTS.merci.width}
+                height={MASCOTS.merci.height}
+              />
               <div>
                 <p className={c('success-title')}>{done ? `Merci ${done}, c’est noté\u00a0!` : 'Merci, c’est noté\u00a0!'}</p>
                 <p className={c('success-text')}>On te prévient par e-mail dès que TilliT est disponible.</p>

@@ -10,7 +10,12 @@ export default function Legal({ slug }: { slug: string }) {
 
   return (
     <main id="contenu">
-      <PageHero back={{ to: '/', label: 'Accueil' }} eyebrow="Informations légales" title={doc.title} />
+      <PageHero
+        back={{ to: '/', label: 'Accueil' }}
+        eyebrow="Informations légales"
+        title={doc.title}
+        mascot="tillitmascotte"
+      />
       <div className={page.body}>
         <div className={page.inner}>
           <Prose html={doc.html} className={page.draft} />

@@ -9,7 +9,7 @@ const COLUMNS = [
       { to: '/#parcours', label: 'Comment ça marche' },
       { to: '/#exemples', label: 'Exemples de prêts' },
       { to: '/#versement', label: 'Le versement' },
-      { to: '/signin', label: 'Liste d’attente' },
+      { to: '/liste-attente', label: 'Liste d’attente' },
     ],
   },
   {
