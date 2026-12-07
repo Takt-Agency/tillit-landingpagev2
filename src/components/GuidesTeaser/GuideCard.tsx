@@ -65,7 +65,7 @@ const COVERS: Record<string, Cover> = {
   // the two legal notes have no drawing: they keep the conversation cover
   'declarer-pret-2062': {
     tone: 'violet',
-    quote: 'Deux prêts la même année : 6 500 € au total.',
+    quote: 'Deux prêts la même année : 6 500 € au total.',
     // tax form
     icon: <path d="M7 3h10v18H7zM10 8h4M10 12h4M10 16h2" />,
   },
