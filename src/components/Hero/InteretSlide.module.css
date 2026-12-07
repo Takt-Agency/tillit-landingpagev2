@@ -1,0 +1,99 @@
+/* Third slide of the hero: "0 % d'intérêt". Everything comes from NoteSlide.module.css;
+   this file holds the worked example and the positions that differ. */
+
+/* --- Worked example: 500 € lent, 0 € of interest, 500 € back --- */
+.example {
+  max-width: 420px;
+  margin-top: 22px;
+  padding: 12px 20px 8px;
+  border-radius: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.07));
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  box-shadow: 0 14px 30px rgba(25, 8, 90, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  text-align: left;
+}
+
+.exampleHead {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 0.74rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.calc {
+  margin: 4px 0 0;
+}
+
+.calcRow {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 8px 0;
+  font-weight: 600;
+  font-size: 0.98rem;
+}
+
+.calcRow + .calcRow {
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.calcRow dt {
+  color: rgba(255, 255, 255, 0.86);
+}
+
+.calcRow dd {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* the interest line: the zero is the point */
+.calcRow:nth-child(2) dd {
+  color: #7ee2a8;
+}
+
+/* the total: what comes back is exactly what was lent */
+.calcRow:last-child {
+  border-top-width: 2px;
+  border-top-color: rgba(255, 255, 255, 0.3);
+}
+
+.calcRow:last-child dt,
+.calcRow:last-child dd {
+  font-size: 1.1rem;
+  color: var(--color-white);
+}
+
+/* --- Illustration: the "confiante" pose is almost square --- */
+.mascotPos {
+  left: 13%;
+  top: 19%;
+  width: 70%;
+}
+
+.coinPos {
+  left: 70%;
+  top: 4%;
+}
+
+/* low on the right, under the mascot's feet: clear of the buttons on the left */
+.toastPos {
+  left: 44%;
+  top: 87%;
+}
+
+@media (max-width: 960px) {
+  .example {
+    margin-inline: auto;
+  }
+
+  .toastPos {
+    left: 30%;
+  }
+}

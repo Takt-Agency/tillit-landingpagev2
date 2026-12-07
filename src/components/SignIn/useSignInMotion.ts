@@ -18,7 +18,7 @@ const LANDING = '54% 92%';
 
 // The awkward reminders TilliT will make unnecessary
 const MESSAGES = [
-  { name: 'Thomas', color: '#3f8fe0', time: 'Hier', text: 'Quand tu peux, tu me rembourses ?' },
+  { name: 'Thomas', color: '#3f8fe0', time: 'Hier', text: 'Tu me rembourses quand ?' },
   { name: 'Emma', color: '#8b63e8', time: 'il y a 4 h', text: 'Tu me dois encore 50 € non ?' },
   { name: 'Lucas', color: '#ef8068', time: 'il y a 2 h', text: 'Tu peux me faire le virement stp ? 🙏' },
   { name: 'Nina', color: '#1e8a4c', time: 'À l’instant', text: 'Rembourse-moi les 300 € que je t’ai prêtés' },
@@ -39,6 +39,9 @@ export function useSignInMotion(rootRef: RefObject<HTMLElement>, s: Record<strin
     const visual = root.querySelector<HTMLElement>('[data-signin="visual"]');
     const list = root.querySelector<HTMLElement>('[data-feed="list"]');
     const countEl = root.querySelector<HTMLElement>('[data-feed="count"]');
+    const feed = list?.closest<HTMLElement>(`.${CSS.escape(s.feed)}`) ?? null;
+    const lockDate = q('lock-date');
+    const lockTime = q('lock-time');
     const pivot = q('phone-pivot');
     const phone = q('phone');
     const rig = q('mascot-rig');
@@ -60,6 +63,24 @@ export function useSignInMotion(rootRef: RefObject<HTMLElement>, s: Record<strin
     let feedCall: gsap.core.Tween | null = null;
     let partyTl: gsap.core.Timeline | null = null;
     let removePointer = () => {};
+    let clockId = 0;
+
+    // ---------------------------------------------------------------------
+    // Lock screen: the visitor's current date and time, refreshed every minute
+    // ---------------------------------------------------------------------
+    const dateFmt = new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+    function updateClock() {
+      if (disposed) return;
+      const now = new Date();
+      if (lockDate) {
+        const d = dateFmt.format(now); // « mardi 12 mars »
+        lockDate.textContent = d.charAt(0).toUpperCase() + d.slice(1);
+      }
+      if (lockTime) lockTime.textContent = `${now.getHours()}:${String(now.getMinutes()).padStart(2, '0')}`;
+      // next tick right after the minute changes
+      clockId = window.setTimeout(updateClock, 60000 - (now.getSeconds() * 1000 + now.getMilliseconds()) + 50);
+    }
+    updateClock();
 
     // ---------------------------------------------------------------------
     // Notification feed
@@ -121,6 +142,8 @@ export function useSignInMotion(rootRef: RefObject<HTMLElement>, s: Record<strin
       const li = card(m);
       if (live) li.dataset.age = '0';
       if (countEl) countEl.textContent = String(next); // messages received so far
+      // the "older notifications" stack only makes sense once a card has been pushed out
+      feed?.classList.toggle(s['has-older'], next > MAX_CARDS);
       if (!animate) {
         list!.prepend(li);
         old.slice(MAX_CARDS - 1).forEach((c) => c.remove());
@@ -219,8 +242,13 @@ export function useSignInMotion(rootRef: RefObject<HTMLElement>, s: Record<strin
         scaleY: 1.016, scaleX: 0.994, duration: 1.9, ease: 'sine.inOut', yoyo: true, repeat: -1,
         transformOrigin: SEAT,
       });
-      gsap.fromTo(body, { rotation: -1.1 }, {
-        rotation: 1.3, duration: 4.6, ease: 'sine.inOut', yoyo: true, repeat: -1, transformOrigin: SEAT,
+      // the sway starts from where the intro left the body (rotation 0): no snap to -1.1°
+      gsap.to(body, {
+        rotation: 1.3, duration: 2.3, ease: 'sine.inOut', transformOrigin: SEAT,
+        onComplete: () => {
+          if (disposed) return;
+          ctx.add(() => gsap.to(body, { rotation: -1.1, duration: 4.6, ease: 'sine.inOut', yoyo: true, repeat: -1 }));
+        },
       });
       scheduleBlinks();
       // new reminders keep coming in
@@ -278,8 +306,11 @@ export function useSignInMotion(rootRef: RefObject<HTMLElement>, s: Record<strin
         .to(rig, { y: '-22%', x: '-6%', duration: 0.5, ease: 'power2.out' }, 0.75)
         .to(rig, { y: '0%', x: '0%', duration: 0.38, ease: 'power2.in' }, 1.25)
         .to('[data-intro="seat"]', { autoAlpha: 1, scale: 1, duration: 0.35, startAt: { scale: 0.4 } }, 1.4)
-        .to(body, { scaleY: 0.9, scaleX: 1.07, duration: 0.12, ease: 'power2.out', transformOrigin: LANDING }, 1.62)
-        .to(body, { scaleY: 1, scaleX: 1, duration: 0.7, ease: 'elastic.out(1, 0.45)' }, 1.74)
+        // landing squash on the rig (pivot at the feet), so the body's own pivot never
+        // changes while it is still scaled (that shift made the mascot jump a little)
+        .to(rig, { scaleY: 0.9, scaleX: 1.07, duration: 0.12, ease: 'power2.out', transformOrigin: LANDING }, 1.62)
+        .to(rig, { scaleY: 1, scaleX: 1, duration: 0.7, ease: 'elastic.out(1, 0.45)' }, 1.74)
+        .set(rig, { transformOrigin: '50% 50%' }, 2.46)
         // the phone turns into place
         .to(pivot, {
           autoAlpha: 1, x: 0, z: 0, rotationY: 0, rotationX: 0, duration: 1.4,
@@ -333,6 +364,9 @@ export function useSignInMotion(rootRef: RefObject<HTMLElement>, s: Record<strin
     return () => {
       disposed = true;
       api.current = STATIC;
+      window.clearTimeout(clockId);
+      feed?.classList.remove(s['has-older']);
+      if (countEl) countEl.textContent = '';
       if (hasIdle) window.cancelIdleCallback(idleId);
       else window.clearTimeout(idleId);
       removePointer();

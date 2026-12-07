@@ -121,6 +121,26 @@
   animation: page-hero-in 0.8s 0.15s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
 
+/* a wide drawing (the guides): more room on the right */
+.wide {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr);
+}
+
+.wide .visual {
+  width: min(100%, 580px);
+}
+
+@media (max-width: 960px) {
+  .wide {
+    grid-template-columns: 1fr;
+  }
+
+  .wide .visual {
+    justify-self: start;
+    width: min(100%, 560px);
+  }
+}
+
 @media (max-width: 760px) {
   .withMascot {
     grid-template-columns: 1fr;
@@ -129,5 +149,9 @@
   .mascot,
   .visual {
     display: none;
+  }
+
+  .wide .visual {
+    display: block;
   }
 }

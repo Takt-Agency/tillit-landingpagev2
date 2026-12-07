@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import styles from './GuideCard.module.css';
 import Arrow from '../ui/Arrow';
 import { STAMP_PATH } from '../../lib/stamp';
-import { article, GUIDE_GROUPS, type GuideCard as Guide } from '../../content/guides';
+import { article, articleImage, GUIDE_GROUPS, type GuideCard as Guide } from '../../content/guides';
 
 type Cover = {
   tone: 'violet' | 'green' | 'coral';
@@ -62,6 +62,19 @@ const COVERS: Record<string, Cover> = {
       </>
     ),
   },
+  // the two legal notes have no drawing: they keep the conversation cover
+  'declarer-pret-2062': {
+    tone: 'violet',
+    quote: 'Deux prêts la même année : 6 500 € au total.',
+    // tax form
+    icon: <path d="M7 3h10v18H7zM10 8h4M10 12h4M10 16h2" />,
+  },
+  'niveaux-signature-electronique': {
+    tone: 'green',
+    quote: 'Simple, avancée ou qualifiée ?',
+    // pen signing
+    icon: <path d="M4 19c3-1 4-4 6-4s1 3 3 3 3-2 5-2M14.5 4.5l3 3L10 15l-3.5.5.5-3.5z" />,
+  },
 };
 
 /** French spacing: “?” and “€” never start a line on their own. */
@@ -74,37 +87,46 @@ const category = (slug: string) =>
 export default function GuideCard({ guide, level = 3 }: { guide: Guide; level?: 3 | 4 }) {
   const Title = `h${level}` as 'h3' | 'h4';
   const cover = COVERS[guide.slug] ?? COVERS['demander-de-l-argent'];
-  const time = article(guide.slug)?.time.replace(' de lecture', '');
+  const time = article(guide.slug)?.time?.replace(' de lecture', '');
+  const art = articleImage(guide.slug, 'card');
 
   return (
     <Link to={`/blog/${guide.slug}`} className={`${styles.card} ${styles[cover.tone]}`}>
-      <div className={styles.cover} aria-hidden="true">
-        <span className={styles.stamp}>
-          <svg className={styles.stampEdge} viewBox="0 0 100 100">
-            <path d={STAMP_PATH} />
-          </svg>
-          <svg className={styles.stampIcon} viewBox="0 0 24 24">
-            {cover.icon}
-          </svg>
-        </span>
-        <p className={styles.bubble}>{nb(cover.quote)}</p>
-        <span className={styles.typing}>
-          <i />
-          <i />
-          <i />
-        </span>
-      </div>
+      {art ? (
+        <div className={styles.art}>
+          <img src={art.src} alt="" width={art.width} height={art.height} loading="lazy" decoding="async" />
+        </div>
+      ) : (
+        <div className={styles.cover} aria-hidden="true">
+          <span className={styles.stamp}>
+            <svg className={styles.stampEdge} viewBox="0 0 100 100">
+              <path d={STAMP_PATH} />
+            </svg>
+            <svg className={styles.stampIcon} viewBox="0 0 24 24">
+              {cover.icon}
+            </svg>
+          </span>
+          <p className={styles.bubble}>{nb(cover.quote)}</p>
+          <span className={styles.typing}>
+            <i />
+            <i />
+            <i />
+          </span>
+        </div>
+      )}
 
       <div className={styles.body}>
         <p className={styles.meta}>
           <span className={styles.category}>{category(guide.slug)}</span>
-          <span className={styles.time}>
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <circle cx="12" cy="12" r="8.5" />
-              <path d="M12 7.5V12l3 2" />
-            </svg>
-            {time}
-          </span>
+          {time && (
+            <span className={styles.time}>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="12" r="8.5" />
+                <path d="M12 7.5V12l3 2" />
+              </svg>
+              {time}
+            </span>
+          )}
         </p>
         <Title className={styles.title}>{nb(guide.title)}</Title>
         <p className={styles.text}>{guide.text}</p>

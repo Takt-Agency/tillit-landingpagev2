@@ -12,15 +12,21 @@ type Props = {
   mascot?: MascotName;
   /** a richer illustration shown on the right instead of the plain mascot */
   visual?: ReactNode;
+  /** the visual is a wide drawing: it gets more room, and stays visible on small screens */
+  wide?: boolean;
   children?: ReactNode;
 };
 
 /** Top of every inner page: the violet stage of the home hero, in a shorter band. */
-export default function PageHero({ title, lead, eyebrow, back, mascot, visual, children }: Props) {
+export default function PageHero({ title, lead, eyebrow, back, mascot, visual, wide, children }: Props) {
   return (
     <header className={styles.hero}>
       <div className={styles.arches} aria-hidden="true" />
-      <div className={`${styles.inner} ${mascot || visual ? styles.withMascot : ''}`}>
+      <div
+        className={`${styles.inner} ${mascot || visual ? styles.withMascot : ''} ${
+          visual && wide ? styles.wide : ''
+        }`}
+      >
         <div className={styles.copy}>
           {back && (
             <Link to={back.to} className={styles.back}>

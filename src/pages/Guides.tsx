@@ -21,7 +21,7 @@ export default function Guides() {
 
   const groups = GUIDE_GROUPS.map((group) => ({
     ...group,
-    cards: group.cards.filter((c) => matches(`${c.title} ${c.text} ${group.title}`, query)),
+    cards: group.cards.filter((c) => matches(`${c.title} ${c.text} ${c.keywords ?? ''} ${group.title}`, query)),
   })).filter((group) => group.cards.length > 0);
 
   return (

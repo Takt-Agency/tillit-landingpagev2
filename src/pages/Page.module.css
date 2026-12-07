@@ -239,6 +239,29 @@
   font-size: clamp(1.4rem, 2.6vw, 1.9rem);
 }
 
+/* the drawing at the top of a guide: a white sheet, slightly tilted, on the violet band */
+.articleArt {
+  margin: 0;
+  padding: clamp(8px, 1vw, 12px);
+  border-radius: clamp(20px, 2.2vw, 30px);
+  background: var(--color-white);
+  box-shadow: 0 28px 60px rgba(25, 8, 90, 0.32), 0 0 0 6px rgba(255, 255, 255, 0.16);
+  transform: rotate(1.5deg);
+}
+
+.articleArt img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: clamp(14px, 1.6vw, 22px);
+}
+
+@media (max-width: 960px) {
+  .articleArt {
+    transform: none;
+  }
+}
+
 @media (max-width: 760px) {
   .cards,
   .split {

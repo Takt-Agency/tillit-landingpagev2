@@ -4,6 +4,7 @@ import styles from './Hero.module.css';
 import visualStyles from './HeroVisual.module.css';
 import HeroVisual, { type Mode } from './HeroVisual';
 import NoteSlide from './NoteSlide';
+import InteretSlide from './InteretSlide';
 import { useHeroMotion } from './useHeroMotion';
 
 const MODES: { id: Mode; label: string; hint: string }[] = [
@@ -20,7 +21,7 @@ const MODES: { id: Mode; label: string; hint: string }[] = [
 ];
 
 /** The hero is a slider: one entry per slide (the label names it for screen readers). */
-const SLIDES = ['Un prêt entre proches', 'TilliT Note, 0 €'];
+const SLIDES = ['Un prêt entre proches', 'TilliT Note, 0 €', '0 % d’intérêt'];
 
 /** Time each slide stays on screen while the slider plays on its own. */
 const AUTO_MS = 9000;
@@ -193,7 +194,7 @@ export default function Hero() {
 
               <p className={styles.note} data-intro="text">
                 Sans intérêt, et l’argent ne passe jamais par TilliT&nbsp;: il va directement de
-                l’un à l’autre.
+                l’un à l’autre. TilliT ne garantit pas le remboursement.
               </p>
             </div>
 
@@ -205,6 +206,13 @@ export default function Hero() {
         <div {...slideProps(1, slide)} onPointerMove={follow} onPointerLeave={settle}>
           <div className={styles.shell}>
             <NoteSlide active={slide === 1} />
+          </div>
+        </div>
+
+        {/* --- Slide 3: 0 % interest --- */}
+        <div {...slideProps(2, slide)} onPointerMove={follow} onPointerLeave={settle}>
+          <div className={styles.shell}>
+            <InteretSlide active={slide === 2} />
           </div>
         </div>
       </div>

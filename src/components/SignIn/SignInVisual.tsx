@@ -64,7 +64,7 @@ export default function SignInVisual() {
                   </div>
 
                   <div className={c('feed')}>
-                    <p className={c('feed-head')}><span>Notifications</span><span className={c('feed-count')} data-feed="count">3</span></p>
+                    <p className={c('feed-head')}><span>Notifications</span><span className={c('feed-count')} data-feed="count"></span></p>
                     <ul className={c('bubbles')} data-feed="list"></ul>
                     <div className={c('stack')} aria-hidden="true"><span></span><span></span></div>
                   </div>

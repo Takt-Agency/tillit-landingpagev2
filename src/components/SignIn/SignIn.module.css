@@ -843,10 +843,21 @@
   color: #e0583f;
 }
 
-/* older notifications stacked under the list */
+/* older notifications stacked under the list: only once some have actually been pushed out */
 .stack {
   position: relative;
   height: 2.6cqw;
+  opacity: 0;
+  transition: opacity 0.5s ease;
+}
+
+.feed.has-older .stack {
+  opacity: 1;
+}
+
+/* no count bubble before the first notification arrives */
+.feed-count:empty {
+  visibility: hidden;
 }
 
 .stack span {
@@ -1222,13 +1233,44 @@
       inset 0 0 0 1px rgba(255, 255, 255, 0.6),
       inset 0 -6px 14px rgba(70, 30, 170, 0.35),
       5px 3px 0 #6a43d6,
-      9px 6px 0 #5a35c6,
-      0 50px 80px rgba(25, 8, 90, 0.5);
+      9px 6px 0 #5a35c6;
+  }
+
+  /* the big blurred phone shadow is painted as a plain gradient (no blur on a moving layer) */
+  .phone-face::after {
+    content: '';
+    position: absolute;
+    left: -12%;
+    right: -12%;
+    top: 30%;
+    bottom: -14%;
+    z-index: -1;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(25, 8, 90, 0.42), rgba(25, 8, 90, 0.16) 60%, transparent);
+    pointer-events: none;
   }
 
   .screen {
     transform: translateZ(0);
     -webkit-mask-image: -webkit-radial-gradient(white, black);
+  }
+
+  /* Safari iOS sometimes paints CSS filters on animated layers (breathing mascot,
+     floating phone) as a grey rectangle: no filters on touch screens, the soft
+     shapes are drawn with gradients only. */
+  .bench,
+  .mascot-img,
+  .seat-shadow,
+  .floor-glow {
+    filter: none;
+  }
+
+  .seat-shadow {
+    background: radial-gradient(closest-side, rgba(45, 20, 120, 0.42), rgba(45, 20, 120, 0.18) 55%, transparent);
+  }
+
+  .floor-glow {
+    background: radial-gradient(closest-side, rgba(230, 215, 255, 0.4), rgba(200, 170, 255, 0.1) 65%, transparent);
   }
 }
 

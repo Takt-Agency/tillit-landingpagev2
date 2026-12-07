@@ -200,6 +200,28 @@
   }
 }
 
+/* --- The drawing of the guide (white background, 16:9), on a tinted mat --- */
+.art {
+  padding: 12px 12px 0;
+  background: linear-gradient(160deg, var(--bg-a) 0%, var(--bg-b) 100%);
+}
+
+.art img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 520 / 293;
+  object-fit: cover;
+  border-radius: clamp(16px, 1.6vw, 22px) clamp(16px, 1.6vw, 22px) 0 0;
+  background: var(--color-white);
+  transition: transform 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.1);
+  transform-origin: 50% 100%;
+}
+
+.card:hover .art img {
+  transform: scale(1.03);
+}
+
 /* --- Theme, title, summary --- */
 .body {
   flex: 1;
