@@ -5,7 +5,7 @@
   "items": [
    {
     "q": "TilliT est-il une banque ou un organisme de crédit ?",
-    "html": "<p>TilliT aide à organiser un prêt entre proches. Vous convenez du montant et des dates, puis vous suivez les remboursements. L’argent circule directement entre vous.</p>",
+    "html": "<p>Non. TilliT n’est ni une banque ni un organisme de crédit : l’application aide à organiser un prêt entre proches. Vous convenez du montant et des dates, puis vous suivez les remboursements. L’argent circule directement entre vous.</p>",
     "roles": "pe"
    },
    {
@@ -41,7 +41,7 @@
   "items": [
    {
     "q": "Combien coûte TilliT Note ?",
-    "html": "<p>TilliT Note coûte 0 €. Il couvre les prêts entre proches jusqu’à 1 500 €, sans frais ni abonnement.</p>",
+    "html": "<p>TilliT Note est la formule gratuite de TilliT : 0 €. Elle couvre les prêts entre proches jusqu’à 1 500 €, sans frais ni abonnement.</p>",
     "roles": "pe"
    },
    {
@@ -51,7 +51,7 @@
    },
    {
     "q": "Peut-on demander des intérêts ?",
-    "html": "<p>Non. Les prêts organisés avec TilliT sont à 0 % d’intérêt. Ton proche rembourse la somme prêtée, sans intérêts.</p>",
+    "html": "<p>Non. Les prêts organisés avec TilliT sont à 0 % d’intérêt. Seule la somme prêtée est remboursée, sans intérêts.</p>",
     "roles": "pe"
    }
   ]
@@ -82,7 +82,7 @@
    },
    {
     "q": "TilliT garantit-il le remboursement ?",
-    "html": "<p>Non. TilliT vous aide à mettre le prêt au clair et à suivre ce qui a été remboursé. L’application ne rembourse pas à la place de ton proche.</p>",
+    "html": "<p>Non. TilliT vous aide à mettre le prêt au clair et à suivre ce qui a été remboursé. L’application ne rembourse pas à la place de la personne qui emprunte.</p>",
     "roles": "pe"
    },
    {
@@ -98,12 +98,12 @@
   "items": [
    {
     "q": "Où vérifier si je dois déclarer un prêt entre proches ?",
-    "html": "<p>Les démarches dépendent de ta situation et des montants cumulés sur l’année. <a href=\"https://www.service-public.gouv.fr/particuliers/vosdroits/F1059\" target=\"_blank\" rel=\"noopener noreferrer\">Consulter la fiche Service Public sur la déclaration</a>.</p>",
+    "html": "<p>Les démarches dépendent de ta situation et des montants cumulés sur l’année. <a href=\"https://www.service-public.gouv.fr/particuliers/vosdroits/F1059\" target=\"_blank\" rel=\"noopener noreferrer\">Consulte la fiche Service Public sur la déclaration</a>.</p>",
     "roles": "pe"
    },
    {
     "q": "Quelle différence entre une convention de prêt et une reconnaissance de dette ?",
-    "html": "<p>Une convention, ou contrat de prêt, formalise l’accord entre prêteur et emprunteur sur le montant et les modalités du remboursement. Une reconnaissance de dette est un écrit par lequel l’emprunteur reconnaît devoir une somme et s’engage à la rembourser. Elle peut aussi préciser les dates. <a href=\"https://www.service-public.gouv.fr/particuliers/vosdroits/F2975\" target=\"_blank\" rel=\"noopener noreferrer\">Voir la fiche Service Public</a>.</p>",
+    "html": "<p>Une convention, ou contrat de prêt, formalise l’accord entre prêteur et emprunteur sur le montant et les modalités du remboursement. Une reconnaissance de dette est un écrit par lequel l’emprunteur reconnaît devoir une somme et s’engage à la rembourser. Elle peut aussi préciser les dates. <a href=\"https://www.service-public.gouv.fr/particuliers/vosdroits/F2975\" target=\"_blank\" rel=\"noopener noreferrer\">Consulte la fiche Service Public</a>.</p>",
     "roles": "pe"
    },
    {
@@ -113,7 +113,7 @@
    },
    {
     "q": "Le plafond de TilliT Note change-t-il les règles de preuve ou de déclaration ?",
-    "html": "<p>1 500 € est la limite par prêt dans TilliT Note. En France, dès 1 500 €, un écrit est en principe nécessaire pour prouver le prêt en cas de contestation. Vous pouvez aussi établir un écrit pour un montant inférieur ou égal. La déclaration fiscale suit une autre règle : plusieurs prêts peuvent être pris en compte sur une même année. <a href=\"https://www.service-public.gouv.fr/particuliers/vosdroits/F1059\" target=\"_blank\" rel=\"noopener noreferrer\">Vérifier votre situation sur Service Public</a>.</p>",
+    "html": "<p>1 500 € est la limite par prêt dans TilliT Note. En France, au-delà de 1 500 €, un écrit est en principe nécessaire pour prouver le prêt en cas de contestation. Vous pouvez aussi établir un écrit pour un montant inférieur ou égal. La déclaration fiscale suit une autre règle : plusieurs prêts peuvent être pris en compte sur une même année. <a href=\"https://www.service-public.gouv.fr/particuliers/vosdroits/F1059\" target=\"_blank\" rel=\"noopener noreferrer\">Vérifie ta situation sur Service Public</a>.</p>",
     "roles": "pe"
    }
   ]

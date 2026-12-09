@@ -22,7 +22,7 @@
   max-width: 17em;
 }
 
-/* "Voir les six guides": an outlined pill that fills on hover */
+/* "Voir tous les guides": an outlined pill that fills on hover */
 .all {
   display: inline-flex;
   align-items: center;

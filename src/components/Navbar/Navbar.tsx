@@ -34,7 +34,7 @@ type Resource = { to: string; label: string; hint: string; icon: IconName };
 const RESOURCES: Resource[] = [
   {
     to: '/confiance',
-    label: 'Carnet & Tiers de confiance',
+    label: 'Carnet de prêt et Tiers de confiance',
     hint: 'Garder une trace, à deux ou à trois',
     icon: 'carnet',
   },

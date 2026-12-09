@@ -18,7 +18,7 @@ export default function Legal({ slug }: { slug: string }) {
       />
       <div className={page.body}>
         <div className={page.inner}>
-          <Prose html={doc.html} className={page.draft} />
+          <Prose html={doc.html} className={page.version} />
         </div>
       </div>
     </main>

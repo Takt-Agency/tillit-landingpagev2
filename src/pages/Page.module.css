@@ -15,15 +15,15 @@
   gap: clamp(40px, 6vw, 80px);
 }
 
-/* status of a draft page ("Projet pour relecture") */
-.draft :global(p:first-child) strong {
+/* the version of a legal page ("Version 1.0"), when its text opens with it */
+.version :global(p:first-child) strong {
   display: inline-block;
   padding: 5px 14px;
   border-radius: var(--radius-full);
-  background: var(--color-coral-pale);
+  background: var(--color-violet-light);
   font-family: var(--font-heading);
   font-size: 0.82rem;
-  color: #a13a26;
+  color: var(--color-violet-deep);
 }
 
 /* --- Search field + jump chips (guides, FAQ) --- */

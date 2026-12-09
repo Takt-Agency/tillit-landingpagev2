@@ -27,7 +27,7 @@ export default function GuidesTeaser() {
             </h2>
           </div>
           <Link to="/blog" className={styles.all}>
-            Voir les six guides <Arrow />
+            Voir tous les guides <Arrow />
           </Link>
         </div>
 

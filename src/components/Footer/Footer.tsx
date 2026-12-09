@@ -19,7 +19,7 @@ const COLUMNS = [
       { to: '/faq', label: 'FAQ' },
       { to: '/notre-histoire', label: 'Pourquoi TilliT ?' },
       { to: '/recours', label: 'Si ça coince' },
-      { to: '/confiance', label: 'Carnet & Tiers de confiance' },
+      { to: '/confiance', label: 'Carnet de prêt et Tiers de confiance' },
     ],
   },
   {

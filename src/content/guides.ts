@@ -95,7 +95,7 @@ export const GUIDE_GROUPS: { id: string; title: string; cards: GuideCard[] }[] =
   },
 ];
 
-/** The three guides shown on the home page. */
+/** The three guides shown on the home page: same titles as on the guides page. */
 export const HOME_GUIDES: GuideCard[] = [
   card(
     'demander-de-l-argent',
@@ -104,12 +104,10 @@ export const HOME_GUIDES: GuideCard[] = [
   card(
     'dire-non',
     'Comment prendre le temps de répondre, poser ta limite et proposer une autre façon d’aider.',
-    'Comment dire non sans abîmer la relation ?',
   ),
   card(
     'imprevu-echeancier',
     'Comment en parler avant le prochain versement et proposer un calendrier que tu peux tenir.',
-    'Que faire si le calendrier ne tient plus ?',
   ),
 ];
 

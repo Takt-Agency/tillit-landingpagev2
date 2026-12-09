@@ -277,7 +277,7 @@ export default function Parcours() {
             </nav>
 
             <p className="sr-only" role="status">
-              {sideLabel}, étape {active + 1} sur quatre.
+              {sideLabel}, étape {active + 1} sur 4.
             </p>
           </aside>
 

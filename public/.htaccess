@@ -1,0 +1,12 @@
+# Apache / LiteSpeed (hébergement mutualisé Hostinger) :
+# une adresse comme /faq ouverte directement ou rechargée renvoie l'application,
+# qui affiche ensuite la bonne page. Les fichiers qui existent sont servis tels quels.
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteBase /
+  RewriteRule ^index\.html$ - [L]
+  RewriteCond %{REQUEST_URI} !^/api/
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteRule . /index.html [L]
+</IfModule>

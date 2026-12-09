@@ -113,7 +113,7 @@ export default function SignIn() {
                   />
                 </label>
                 <label className={c('field')}>
-                  <span className="sr-only">Email</span>
+                  <span className="sr-only">E-mail</span>
                   <svg className={c('field-icon')} viewBox="0 0 24 24" aria-hidden="true">
                     <rect x="3" y="5" width="18" height="14" rx="3" />
                     <path d="M4 7l8 6 8-6" />
@@ -123,7 +123,7 @@ export default function SignIn() {
                     name="email"
                     aria-invalid={invalid === 'email'}
                     onInput={() => clear('email')}
-                    placeholder="Email"
+                    placeholder="E-mail"
                     autoComplete="email"
                     inputMode="email"
                     maxLength={120}
