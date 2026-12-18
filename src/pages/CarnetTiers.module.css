@@ -233,208 +233,405 @@
 }
 
 /* ------------------------------------------------------------------ */
-/* "Aperçu": the loan booklet, as a small passport (CarnetBook.tsx)    */
+/* "Aperçu": Thomas's loan book, drawn like the screens of the mobile  */
+/* app (CarnetBook.tsx): violet header with wave and mascot, white     */
+/* cards on a lavender background, status pills, progress bar.         */
 /* ------------------------------------------------------------------ */
 /* under the text of its section, across both columns */
 .bookWrap.bookWrap {
   grid-column: 1 / -1;
   justify-self: center;
   width: 100%;
-  max-width: 880px;
+  max-width: 900px;
 }
 
 .book {
   display: grid;
-  gap: 0;
-}
-
-.bookTitle {
-  margin: 0 0 6px 4px;
-  font-family: var(--font-heading);
-  font-weight: 700;
-  font-size: 0.78rem;
-  letter-spacing: 0.08em;
-  color: var(--color-violet-deep);
-}
-
-/* tabs that stick out of the cover */
-.tabs {
-  display: flex;
-  gap: 6px;
-  padding-left: 16px;
-}
-
-.tabs button {
-  min-height: 42px;
-  padding: 0 18px;
-  border-radius: 14px 14px 0 0;
-  border: 1px solid rgba(91, 53, 213, 0.25);
-  border-bottom: 0;
-  background: var(--color-violet-light);
-  font-family: var(--font-heading);
-  font-weight: 700;
-  font-size: 0.92rem;
-  color: #3b1d86;
-  transition: background 0.2s ease, color 0.2s ease;
-}
-
-.tabs button[aria-current='page'] {
-  border-color: transparent;
-  background: #4f2aa8;
-  color: var(--color-white);
-}
-
-/* the cover: deep violet, fine diagonal grain, gilded edge */
-.cover {
-  padding: 12px;
-  border-radius: 22px;
-  background:
-    repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.05) 0 2px, transparent 2px 7px),
-    linear-gradient(160deg, #5f35c4 0%, #3d1d8f 100%);
-  box-shadow:
-    inset 0 0 0 2px rgba(255, 214, 140, 0.35),
-    0 26px 50px -20px rgba(45, 20, 120, 0.6);
-}
-
-.spread {
-  display: grid;
-  border-radius: 12px;
-  background: #fff8ec;
-  box-shadow: inset 0 0 0 1px rgba(120, 90, 40, 0.12), 0 2px 0 #e9dcc4;
-  outline: none;
-  animation: page-turn 0.35s ease-out both;
-}
-
-.spread:focus-visible {
-  box-shadow: 0 0 0 3px var(--color-violet), 0 2px 0 #e9dcc4;
-}
-
-@keyframes page-turn {
-  from {
-    opacity: 0;
-    transform: perspective(900px) rotateY(-8deg);
-    transform-origin: 0 50%;
-  }
-}
-
-.sheet {
-  display: grid;
-  gap: 10px;
-  padding: 16px 18px 18px;
-  color: var(--color-ink);
-}
-
-.sheet + .sheet {
-  border-top: 1.5px dashed rgba(120, 90, 40, 0.25);
-}
-
-/* wide screens: the booklet lies open, two pages side by side and a fold in the middle */
-@media (min-width: 760px) {
-  .spread {
-    grid-template-columns: 1fr 1fr;
-    background:
-      linear-gradient(90deg, transparent calc(50% - 18px), rgba(120, 90, 40, 0.1) 50%, transparent calc(50% + 18px)),
-      #fff8ec;
-  }
-
-  .sheet {
-    align-content: start;
-    padding: 22px 26px 24px;
-  }
-
-  .sheet + .sheet {
-    border-top: 0;
-    border-left: 1.5px dashed rgba(120, 90, 40, 0.25);
-  }
-}
-
-.sheet h4 {
-  margin: 0;
-  font-size: 1.2rem;
-}
-
-.kicker {
-  margin: 0;
-  font-family: var(--font-heading);
-  font-weight: 700;
-  font-size: 0.74rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: #6b5a86;
-}
-
-.bookHint {
-  margin: 0;
-  font-size: 0.86rem;
-  line-height: 1.45;
-  color: var(--color-ink-soft);
-}
-
-/* profile */
-.profile {
-  display: flex;
-  align-items: center;
   gap: 12px;
 }
 
-.profile p {
-  margin: 0;
-  font-size: 0.9rem;
-  color: var(--color-ink-soft);
-}
-
-.profileAvatar {
-  width: 52px;
-  height: 52px;
-  flex-shrink: 0;
-}
-
-.total {
+/* above the screen: the label and the two screens to switch between (segmented control),
+   on the left so the floating coin of the top right corner never covers them */
+.bookBar {
   display: flex;
-  align-items: baseline;
+  flex-direction: column;
+  align-items: flex-start;
   gap: 8px;
+  padding: 0 4px;
+}
+
+.bookTitle {
   margin: 0;
-  padding: 8px 14px;
-  border-radius: 12px;
-  background: #e8dcfb;
-  font-weight: 600;
-}
-
-.total strong {
   font-family: var(--font-heading);
-  font-size: 1.5rem;
+  font-weight: 700;
+  font-size: 0.78rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-violet-deep);
 }
 
-.privacy {
+.tabs {
+  display: inline-flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: var(--radius-full);
+  background: var(--color-white);
+  box-shadow: 0 0 0 1px rgba(91, 53, 213, 0.12), 0 8px 18px -10px rgba(45, 20, 120, 0.35);
+}
+
+.tabs button {
+  min-height: 40px;
+  min-width: 108px;
+  padding: 0 20px;
+  border-radius: var(--radius-full);
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: var(--color-ink-soft);
+  transition: background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.tabs button:hover {
+  color: var(--color-violet-deep);
+}
+
+.tabs button[aria-current='page'] {
+  background: linear-gradient(135deg, #9a74f0 0%, #7a4fe6 100%);
+  color: var(--color-white);
+  box-shadow: 0 6px 14px -6px rgba(122, 79, 230, 0.7);
+}
+
+/* the screen: lavender background, rounded like the phone of the mock-ups */
+.screen {
+  overflow: hidden;
+  border-radius: 28px;
+  background: #f8f5fe;
+  box-shadow:
+    0 0 0 1px rgba(91, 53, 213, 0.1),
+    0 30px 60px -28px rgba(45, 20, 120, 0.45);
+}
+
+/* --- violet header with its wave --- */
+.appHeader {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 132px;
+  padding: 24px clamp(20px, 3vw, 32px) 40px;
+  background: linear-gradient(135deg, #9a74f0 0%, #7a4fe6 55%, #6a3fdc 100%);
+  color: var(--color-white);
+}
+
+.appHeader[data-compact] {
+  min-height: 104px;
+}
+
+.appHeaderText {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  min-width: 0;
+}
+
+.appTitle {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: clamp(1.4rem, 2.4vw, 1.75rem);
+  line-height: 1.15;
+  color: var(--color-white);
+}
+
+.appSubtitle {
+  margin: 4px 0 0;
+  font-size: 0.98rem;
+  color: rgba(255, 255, 255, 0.88);
+}
+
+.appMascot {
+  position: relative;
+  z-index: 2;
+  align-self: flex-end;
+  width: clamp(92px, 12vw, 128px);
+  height: auto;
+  margin: -8px 0 -46px;
+  filter: drop-shadow(0 12px 18px rgba(30, 14, 90, 0.3));
+  animation: mascot-pop 0.5s cubic-bezier(0.3, 1.4, 0.5, 1) both;
+}
+
+@keyframes mascot-pop {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.9);
+  }
+}
+
+.appWave {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  width: 100%;
+  height: 34px;
+  fill: #f8f5fe;
+}
+
+.backBtn {
+  position: relative;
+  z-index: 1;
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--color-white);
+  color: var(--color-ink);
+  box-shadow: 0 8px 18px -8px rgba(30, 14, 90, 0.5);
+  transition: transform 0.2s ease;
+}
+
+.backBtn:hover {
+  transform: translateX(-2px);
+}
+
+.backBtn svg,
+.chevron {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* --- content: one column on a phone, two side by side on a wide screen --- */
+.spread {
   display: grid;
-  gap: 6px;
+  gap: 16px;
+  padding: 8px clamp(16px, 3vw, 28px) clamp(20px, 3vw, 28px);
+  outline: none;
+  animation: screen-in 0.35s ease-out both;
 }
 
-.privacy label {
+.spread:focus-visible {
+  box-shadow: inset 0 0 0 3px var(--color-violet);
+}
+
+@keyframes screen-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@media (min-width: 760px) {
+  .spread {
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+}
+
+.col {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  min-width: 0;
+}
+
+.section {
+  margin: 4px 0 0 2px;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 1.05rem;
+  color: var(--color-ink);
+}
+
+.hint {
+  margin: 0;
+  font-size: 0.85rem;
+  line-height: 1.45;
+  color: var(--color-ink-mute);
+}
+
+/* a white card, as in the app */
+.card {
+  display: grid;
+  gap: 8px;
+  padding: 16px 18px;
+  border-radius: 20px;
+  background: var(--color-white);
+  border: 1px solid rgba(91, 53, 213, 0.08);
+  box-shadow: 0 14px 30px -20px rgba(45, 20, 120, 0.35);
+  color: var(--color-ink);
+  text-align: left;
+}
+
+/* a row with a chevron, as "Modifier mon profil" in 11.1 */
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 56px;
+  padding: 0 18px;
+  border-radius: 16px;
+  background: var(--color-white);
+  border: 1px solid rgba(91, 53, 213, 0.12);
+  font-family: var(--font-body);
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--color-ink);
+  text-align: left;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.row .chevron {
+  color: var(--color-ink-mute);
+}
+
+.row:hover {
+  transform: translateY(-2px);
+  border-color: rgba(91, 53, 213, 0.3);
+  box-shadow: 0 12px 24px -16px rgba(45, 20, 120, 0.45);
+}
+
+/* name + line under it */
+.who {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+
+.who b {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 1.05rem;
+  color: var(--color-ink);
+}
+
+.who small {
+  font-size: 0.86rem;
+  color: var(--color-ink-mute);
+}
+
+/* round initials: violet for Thomas, green for a loan given, peach for a loan received */
+.initial,
+.bigInitial {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
   font-family: var(--font-heading);
   font-weight: 700;
 }
 
-.privacy select {
-  min-height: 42px;
-  padding: 0 10px;
-  border-radius: 10px;
-  border: 1px solid rgba(91, 53, 213, 0.3);
-  background: var(--color-white);
-  font: inherit;
+.initial {
+  width: 42px;
+  height: 42px;
+  font-size: 1.05rem;
+  background: #1fb85a;
+  color: var(--color-white);
+}
+
+.initial[data-tone='borrow'] {
+  background: #fdd3c4;
   color: var(--color-ink);
 }
 
-.privacy p {
-  margin: 0;
-  font-size: 0.8rem;
-  color: var(--color-ink-mute);
+/* profile (11.1) */
+.identity {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 4px 2px 6px;
+}
+
+.identity .who b {
+  font-size: 1.35rem;
+}
+
+.bigInitial {
+  width: 72px;
+  height: 72px;
+  font-size: 1.8rem;
+  background: linear-gradient(135deg, #9a74f0 0%, #7a4fe6 100%);
+  color: var(--color-white);
+  box-shadow: 0 10px 22px -10px rgba(122, 79, 230, 0.8);
+}
+
+.fieldLabel {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 0.98rem;
+}
+
+.selectWrap {
+  position: relative;
+  display: block;
+}
+
+/* the select keeps its native behaviour, with the app's look and a chevron */
+.selectWrap::after {
+  content: '';
+  position: absolute;
+  right: 18px;
+  top: 50%;
+  width: 8px;
+  height: 8px;
+  border-right: 2.2px solid var(--color-ink-mute);
+  border-bottom: 2.2px solid var(--color-ink-mute);
+  transform: translateY(-70%) rotate(45deg);
+  pointer-events: none;
+}
+
+.selectWrap select {
+  width: 100%;
+  min-height: 50px;
+  padding: 0 44px 0 16px;
+  border-radius: 14px;
+  border: 1px solid rgba(91, 53, 213, 0.2);
+  background: #faf8ff;
+  font: inherit;
+  font-size: 1rem;
+  color: var(--color-ink);
+  appearance: none;
+  cursor: pointer;
+}
+
+.selectWrap select:focus-visible {
+  outline: 2px solid var(--color-violet);
+  outline-offset: 2px;
+}
+
+.totalCard {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  background: linear-gradient(135deg, #9a74f0 0%, #7a4fe6 100%);
+  border: 0;
+  color: var(--color-white);
+}
+
+.totalCard strong {
+  font-family: var(--font-heading);
+  font-size: 2rem;
+  line-height: 1;
+}
+
+.totalCard span {
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.9);
 }
 
 .stats {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 8px;
+  gap: 10px;
   margin: 0;
 }
 
@@ -442,21 +639,38 @@
   display: flex;
   flex-direction: column-reverse;
   justify-content: flex-end;
-  padding: 8px 12px;
-  border-radius: 12px;
-  background: #f1e9da;
+  gap: 2px;
+  padding: 14px 16px;
+  border-radius: 18px;
+  background: var(--color-white);
+  border: 1px solid rgba(91, 53, 213, 0.08);
+  box-shadow: 0 10px 24px -18px rgba(45, 20, 120, 0.35);
 }
 
-.stats > div[data-tone='lend'] {
-  background: #ebe2fb;
+.stats > div::before {
+  content: '';
+  order: 3;
+  width: 26px;
+  height: 4px;
+  margin-bottom: 8px;
+  border-radius: 2px;
+  background: #c9b6f6;
 }
 
-.stats > div[data-tone='borrow'] {
-  background: #fde3d9;
+.stats > div[data-tone='lend']::before {
+  background: #1fb85a;
+}
+
+.stats > div[data-tone='borrow']::before {
+  background: #f7a58c;
+}
+
+.stats > div[data-tone='late']::before {
+  background: #e2583e;
 }
 
 .stats dt {
-  font-size: 0.82rem;
+  font-size: 0.86rem;
   line-height: 1.3;
   color: var(--color-ink-soft);
 }
@@ -465,147 +679,153 @@
   margin: 0;
   font-family: var(--font-heading);
   font-weight: 700;
-  font-size: 1.3rem;
+  font-size: 1.6rem;
+  line-height: 1.1;
+  color: var(--color-ink);
 }
 
-/* history */
-.group {
-  display: grid;
-  gap: 8px;
-  padding-top: 8px;
-}
-
-.group + .group {
-  border-top: 1.5px dashed rgba(120, 90, 40, 0.25);
-}
-
+/* --- loan card (3.2 / 3.3) --- */
 .loans {
   list-style: none;
   margin: 0;
   padding: 0;
   display: grid;
-  gap: 8px;
+  gap: 12px;
 }
 
-.loanBtn {
+.loanCard {
   width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 12px 16px;
-  border-radius: 14px;
-  border: 1px solid rgba(91, 53, 213, 0.2);
-  background: #ebe2fb;
-  text-align: left;
-  color: var(--color-ink);
+  gap: 6px;
+  padding: 18px;
+}
+
+button.loanCard {
   transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
-.loanBtn[data-tone='borrow'] {
-  border-color: rgba(226, 88, 62, 0.25);
-  background: #fde3d9;
+button.loanCard:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 22px 36px -22px rgba(45, 20, 120, 0.5);
 }
 
-.loanBtn:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 10px 20px -12px rgba(45, 20, 120, 0.45);
+.cardTop {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 8px;
 }
 
-.loanBtn > span:first-child {
-  display: grid;
-  gap: 2px;
+.cardTop .who {
+  flex: 1;
 }
 
-.loanBtn b {
-  font-family: var(--font-heading);
-  font-size: 1.02rem;
-}
-
-.loanBtn small {
-  font-size: 0.86rem;
-  color: var(--color-ink-soft);
-}
-
-.openLabel {
+.pill {
+  flex-shrink: 0;
+  padding: 4px 12px;
+  border-radius: var(--radius-full);
   font-family: var(--font-heading);
   font-weight: 700;
-  font-size: 0.86rem;
-  color: #3b1d86;
+  font-size: 0.8rem;
+  white-space: nowrap;
+  background: #efe9fd;
+  color: #6a3fdc;
 }
 
-/* one loan */
-.loanMeta {
-  margin: -4px 0 0;
-  color: var(--color-ink-soft);
+.pill[data-status='cours'] {
+  background: #1fb85a;
+  color: var(--color-white);
 }
 
-.left {
+.pill[data-status='retard'] {
+  background: #fde3dc;
+  color: #c2492f;
+}
+
+.pill[data-status='rembourse'],
+.pill[data-status='confirme'] {
+  background: #e3f6ea;
+  color: #1e7a47;
+}
+
+.pill[data-status='aconfirmer'] {
+  background: #fff0d6;
+  color: #9a5b00;
+}
+
+.amountLabel {
+  font-size: 0.88rem;
+  color: var(--color-ink-mute);
+}
+
+.amount {
   display: flex;
   align-items: baseline;
-  gap: 8px;
-  margin: 0;
-  padding: 8px 14px;
-  border-radius: 12px;
-  background: #e8dcfb;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 0.95rem;
+  color: var(--color-ink-mute);
 }
 
-.left[data-tone='borrow'] {
-  background: #fde3d9;
-}
-
-.left strong {
+.amount strong {
   font-family: var(--font-heading);
-  font-size: 1.5rem;
+  font-weight: 700;
+  font-size: clamp(1.55rem, 2.6vw, 1.9rem);
+  line-height: 1.1;
+  color: var(--color-ink);
 }
 
+.progress {
+  display: block;
+  height: 8px;
+  margin: 6px 0 4px;
+  border-radius: 4px;
+  background: #efe9fd;
+  overflow: hidden;
+}
+
+.progress span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #9a74f0, #7a4fe6);
+  transition: width 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.cardFoot {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 0.9rem;
+  color: var(--color-ink-mute);
+}
+
+.cardFoot b {
+  font-family: var(--font-heading);
+  color: var(--color-ink);
+  white-space: nowrap;
+}
+
+/* --- the repayment played by the visitor --- */
 .repayment {
+  gap: 12px;
+}
+
+.repaymentTop {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  padding: 12px 14px;
-  border-radius: 12px;
-  border: 1.5px dashed rgba(120, 90, 40, 0.3);
-}
-
-.repayment > div {
-  display: grid;
-}
-
-.repayment strong {
-  font-family: var(--font-heading);
-  font-size: 1.3rem;
-}
-
-.repayment span {
-  font-size: 0.86rem;
-  color: var(--color-ink-soft);
-}
-
-.repayment .repaymentState {
-  padding: 4px 10px;
-  border-radius: var(--radius-full);
-  background: #f1e9da;
-  font-family: var(--font-heading);
-  font-weight: 700;
-  color: #6b5a86;
-}
-
-.repayment[data-state='declare'] .repaymentState {
-  background: var(--color-coral-pale);
-  color: #b4432e;
 }
 
 /* the stamp, pressed once Thomas confirms */
-.repayment .confirmedStamp {
-  padding: 6px 12px;
-  border: 2px solid #3b1d86;
-  border-radius: 8px;
+.confirmedStamp {
+  padding: 5px 12px;
+  border: 2px solid #1e7a47;
+  border-radius: 10px;
   font-family: var(--font-heading);
   font-weight: 700;
-  font-size: 0.95rem;
-  color: #3b1d86;
+  font-size: 0.92rem;
+  color: #1e7a47;
   transform: rotate(-6deg);
   animation: stamp-press 0.4s cubic-bezier(0.3, 1.5, 0.5, 1) both;
 }
@@ -617,88 +837,88 @@
   }
 }
 
-.bookAction {
-  justify-self: start;
-  min-height: 44px;
-  padding: 0 18px;
-  border-radius: 12px;
-  background: #4f2aa8;
+.primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 50px;
+  padding: 0 22px;
+  border-radius: var(--radius-full);
+  background: linear-gradient(135deg, #9a74f0 0%, #6a3fdc 100%);
   font-family: var(--font-heading);
   font-weight: 700;
+  font-size: 0.98rem;
   color: var(--color-white);
-  transition: background 0.2s ease;
+  box-shadow: 0 12px 24px -12px rgba(106, 63, 220, 0.8);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
-.bookAction:hover {
-  background: #3b1d86;
+.primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 16px 28px -12px rgba(106, 63, 220, 0.9);
 }
 
+/* --- schedule --- */
 .dues {
   list-style: none;
   margin: 0;
   padding: 0;
+  display: grid;
+  gap: 10px;
 }
 
 .dues li {
-  display: grid;
-  grid-template-columns: 1fr auto 6.5em;
-  align-items: center;
-  gap: 10px;
-  padding: 8px 0;
-  border-bottom: 1px dashed rgba(120, 90, 40, 0.2);
-}
-
-.dues b {
-  font-family: var(--font-heading);
-}
-
-.dues em {
-  font-style: normal;
-  font-family: var(--font-heading);
-  font-weight: 700;
-  font-size: 0.86rem;
-  text-align: right;
-  color: #4f2aa8;
-}
-
-.dues li[data-state='confirme'] em {
-  color: #1e7a47;
-}
-
-.dues li[data-state='retard'] em {
-  color: #c2492f;
-}
-
-.dues li[data-state='aconfirmer'] em {
-  color: #b4432e;
-}
-
-/* under the cover: where we are, and the way to the next page */
-.bookNav {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: 12px;
-  margin-top: 10px;
-  font-family: var(--font-heading);
-  font-weight: 700;
-  font-size: 0.9rem;
-  color: var(--color-ink-soft);
+  padding: 12px 16px;
+  border-radius: 16px;
+  background: var(--color-white);
+  border: 1px solid rgba(91, 53, 213, 0.1);
 }
 
-.bookNav button {
-  min-height: 44px;
-  padding: 0 18px;
-  border-radius: 12px;
-  background: #4f2aa8;
-  font-family: var(--font-heading);
-  font-weight: 700;
-  color: var(--color-white);
+.dues .who {
+  flex: 1;
+}
+
+.dueDot {
+  flex-shrink: 0;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #c9b6f6;
+}
+
+.dues li[data-state='confirme'] .dueDot {
+  background: #1fb85a;
+}
+
+.dues li[data-state='retard'] .dueDot {
+  background: #e2583e;
+}
+
+.dues li[data-state='aconfirmer'] .dueDot {
+  background: #f0a43a;
+}
+
+@media (max-width: 480px) {
+  .appMascot {
+    width: 84px;
+  }
+
+  .tabs button {
+    min-width: 0;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .spread,
-  .repayment .confirmedStamp {
+  .appMascot,
+  .confirmedStamp {
     animation: none;
+  }
+
+  .progress span {
+    transition: none;
   }
 }

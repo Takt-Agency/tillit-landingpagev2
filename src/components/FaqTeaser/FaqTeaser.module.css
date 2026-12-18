@@ -362,26 +362,66 @@
   }
 }
 
-/* --- Responsive --- */
-/* the mascot under the questions, on the right like the one who answers */
+/* --- Mascot: next to the title, between the text and the questions --- */
 .side {
   min-width: 0;
 }
 
+.intro {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: clamp(12px, 2vw, 28px);
+  min-width: 0;
+}
+
+.mascotWrap {
+  position: relative;
+  flex-shrink: 0;
+  width: clamp(140px, 15vw, 200px);
+}
+
+/* a soft light on the floor under its feet */
+.mascotWrap::after {
+  content: '';
+  position: absolute;
+  left: 12%;
+  right: 12%;
+  bottom: -6px;
+  height: 18px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(30, 14, 90, 0.38), transparent);
+  z-index: -1;
+}
+
 .mascot {
   display: block;
-  width: clamp(92px, 10vw, 132px);
+  width: 100%;
   height: auto;
-  margin: 6px 6% 0 auto;
+  filter: drop-shadow(0 18px 28px rgba(20, 12, 60, 0.3));
   opacity: 0;
-  transform: translateY(18px);
-  transition: opacity 0.6s ease 0.6s, transform 0.8s cubic-bezier(0.3, 1.4, 0.5, 1) 0.6s;
+  transform: translateY(24px) scale(0.92);
+  transform-origin: 50% 100%;
+  transition: opacity 0.6s ease 0.45s, transform 0.8s cubic-bezier(0.3, 1.4, 0.5, 1) 0.45s;
 }
 
 .section[data-seen] .mascot {
   opacity: 1;
   transform: none;
+  animation: mascot-float 5s ease-in-out 1.4s infinite;
 }
+
+@keyframes mascot-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+/* --- Responsive --- */
 
 @media (max-width: 860px) {
   .inner {
@@ -398,8 +438,15 @@
     justify-content: center;
   }
 
-  .mascot {
-    margin: 10px auto 0;
+  /* on a phone: the mascot sits above the title, smaller */
+  .intro {
+    flex-direction: column-reverse;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .mascotWrap {
+    width: clamp(104px, 28vw, 130px);
   }
 
   .content {
@@ -439,9 +486,11 @@
     animation: none;
   }
 
-  .mascot {
+  .mascot,
+  .section[data-seen] .mascot {
     opacity: 1;
     transform: none;
     transition: none;
+    animation: none;
   }
 }

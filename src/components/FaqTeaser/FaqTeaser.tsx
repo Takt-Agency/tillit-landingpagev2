@@ -36,12 +36,26 @@ export default function FaqTeaser() {
       <div className={styles.glow} aria-hidden="true" />
 
       <div className={styles.inner}>
-        <div className={styles.content}>
-          <span className={styles.eyebrow}>FAQ</span>
-          <h2 id="faq-teaser-title" className={styles.title}>
-            Questions fréquentes
-          </h2>
-          <div className={styles.wideOnly}>{all}</div>
+        <div className={styles.intro}>
+          <div className={styles.content}>
+            <span className={styles.eyebrow}>FAQ</span>
+            <h2 id="faq-teaser-title" className={styles.title}>
+              Questions fréquentes
+            </h2>
+            <div className={styles.wideOnly}>{all}</div>
+          </div>
+          {/* the mascot, next to the title, raising a finger towards the questions */}
+          <div className={styles.mascotWrap} aria-hidden="true">
+            <img
+              className={styles.mascot}
+              src={MASCOTS.attentive.src}
+              alt=""
+              width={MASCOTS.attentive.width}
+              height={MASCOTS.attentive.height}
+              loading="lazy"
+              decoding="async"
+            />
+          </div>
         </div>
 
         <div className={styles.side}>
@@ -70,16 +84,6 @@ export default function FaqTeaser() {
             ))}
           </ul>
           <div className={styles.narrowOnly}>{all}</div>
-          {/* the mascot, ready to answer */}
-          <img
-            className={styles.mascot}
-            src={MASCOTS.attentive.src}
-            alt=""
-            width={MASCOTS.attentive.width}
-            height={MASCOTS.attentive.height}
-            loading="lazy"
-            decoding="async"
-          />
         </div>
       </div>
     </section>
