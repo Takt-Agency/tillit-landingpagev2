@@ -6,7 +6,7 @@ import { useSeen } from '../ui/useSeen';
 import mascot from '../../assets/mascotte-attente.webp';
 
 /**
- * "TilliT arrive bientôt." A slim banner, like a newsletter block: the pitch, and one button
+ * "tillit arrive bientôt." A slim banner, like a newsletter block: the pitch, and one button
  * that leads to the waiting list (/liste-attente), where the form lives.
  */
 export default function Waitlist() {
@@ -37,10 +37,10 @@ export default function Waitlist() {
           <div className={styles.copy}>
             <p className={styles.badge}>Bientôt disponible</p>
             <h2 id="waitlist-title" className={styles.title}>
-              TilliT arrive bientôt.
+              tillit arrive bientôt
             </h2>
             <p className={styles.lead}>
-              Laisse ton prénom et ton e-mail : on te prévient le jour du lancement.
+              Laisse ton prénom et ton e-mail : on te prévient le jour du lancement.
             </p>
           </div>
 

@@ -22,6 +22,22 @@
   max-width: 17em;
 }
 
+/* the two sides of a loan, in their colours */
+.lend {
+  color: #6337b7;
+}
+
+.borrow {
+  color: #c2492f;
+}
+
+.sub {
+  max-width: 34em;
+  font-size: 1.05rem;
+  line-height: 1.55;
+  color: var(--color-ink-soft);
+}
+
 /* "Voir tous les guides": an outlined pill that fills on hover */
 .all {
   display: inline-flex;
@@ -70,5 +86,29 @@
 @media (max-width: 900px) {
   .cards {
     grid-template-columns: 1fr;
+  }
+}
+
+/* phone: the three guides side by side, swiped one after the other */
+@media (max-width: 767px) {
+  .cards {
+    display: flex;
+    gap: 14px;
+    margin-inline: calc(-1 * var(--container-pad));
+    padding: 4px var(--container-pad) 18px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--container-pad);
+    scrollbar-width: none;
+  }
+
+  .cards::-webkit-scrollbar {
+    display: none;
+  }
+
+  .cards > li {
+    flex: 0 0 85%;
+    min-width: 0;
+    scroll-snap-align: start;
   }
 }

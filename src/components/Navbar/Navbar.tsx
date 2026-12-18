@@ -34,7 +34,7 @@ type Resource = { to: string; label: string; hint: string; icon: IconName };
 const RESOURCES: Resource[] = [
   {
     to: '/confiance',
-    label: 'Carnet de prêt et Tiers de confiance',
+    label: 'Suivre le prêt ou reprendre le dialogue',
     hint: 'Garder une trace, à deux ou à trois',
     icon: 'carnet',
   },
@@ -43,7 +43,7 @@ const RESOURCES: Resource[] = [
 ];
 
 const LINKS_BEFORE = [
-  { to: '/notre-histoire', label: 'Pourquoi TilliT ?' },
+  { to: '/notre-histoire', label: 'Qui sommes-nous ?' },
   { to: '/#parcours', label: 'Comment ça marche' },
 ];
 const LINKS_AFTER = [{ to: '/faq', label: 'FAQ' }];
@@ -169,7 +169,7 @@ export default function Navbar() {
           aria-hidden="true"
         />
         <header className={`${styles.header} ${solid ? styles.solid : ''}`}>
-          <Link to="/" className={styles.brand} aria-label="TilliT, retour à l’accueil">
+          <Link to="/" className={styles.brand} aria-label="tillit, retour à l’accueil">
             <img
               src={logoWhite}
               alt=""
@@ -265,7 +265,7 @@ export default function Navbar() {
                 <Icon name="bell" />
                 {CTA.label}
               </Link>
-              <p className={styles.menuNote}>TilliT arrive bientôt sur iOS et Android.</p>
+              <p className={styles.menuNote}>tillit arrive bientôt sur iOS et Android.</p>
             </div>
           </nav>
 

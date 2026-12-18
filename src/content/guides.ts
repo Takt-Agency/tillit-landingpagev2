@@ -44,7 +44,7 @@ const card = (slug: string, text: string, title?: string, keywords?: string): Gu
   ...(keywords ? { keywords } : {}),
 });
 
-/** The guides page: four themes, two articles each. */
+/** The guides page: four themes. */
 export const GUIDE_GROUPS: { id: string; title: string; cards: GuideCard[] }[] = [
   {
     id: 'preter',
@@ -65,6 +65,12 @@ export const GUIDE_GROUPS: { id: string; title: string; cards: GuideCard[] }[] =
     cards: [
       card('demander-de-l-argent', 'Quand aborder le sujet, quelle somme demander et quelles dates proposer.'),
       card('dire-non', 'Les mots pour poser une limite et les autres manières d’aider.'),
+      card(
+        'pourquoi-utiliser-tillit',
+        'De l’accord à l’oral au suivi partagé des remboursements.',
+        undefined,
+        'whatsapp note accord verbal oral',
+      ),
     ],
   },
   {
@@ -81,13 +87,13 @@ export const GUIDE_GROUPS: { id: string; title: string; cards: GuideCard[] }[] =
     cards: [
       card(
         'declarer-pret-2062',
-        'En France, un prêt entre particuliers de plus de 5 000 € doit être déclaré aux impôts. Plusieurs prêts sur la même année peuvent aussi compter ensemble.',
+        'En France, un prêt entre particuliers de plus de 5 000 € doit être déclaré aux impôts. Plusieurs prêts sur la même année peuvent aussi compter ensemble.',
         undefined,
         'impôts formulaire 2062 déclaration',
       ),
       card(
         'niveaux-signature-electronique',
-        'Ce guide explique les trois niveaux de signature électronique. TilliT ne propose pas de signature électronique actuellement.',
+        'Ce guide explique les trois niveaux de signature électronique. tillit ne propose pas de signature électronique actuellement.',
         undefined,
         'eIDAS signature',
       ),
@@ -102,8 +108,9 @@ export const HOME_GUIDES: GuideCard[] = [
     'Quand aborder le sujet, par quelle phrase commencer et quelles dates proposer.',
   ),
   card(
-    'dire-non',
-    'Comment prendre le temps de répondre, poser ta limite et proposer une autre façon d’aider.',
+    'pourquoi-utiliser-tillit',
+    'De l’accord à l’oral au suivi partagé des remboursements.',
+    'Pourquoi pas WhatsApp ou une note ?',
   ),
   card(
     'imprevu-echeancier',

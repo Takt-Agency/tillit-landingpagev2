@@ -1,5 +1,5 @@
-/* "Questions fréquentes": a violet band. The pitch on the left, three questions as chat bubbles
-   on the right; every bubble leads to the full FAQ. */
+/* "Questions fréquentes": a violet band. The title on the left, four questions as chat bubbles
+   on the right: each one opens its answer in place. "Toutes les questions" leads to the full FAQ. */
 
 .section {
   position: relative;
@@ -193,6 +193,79 @@
   animation-delay: calc(var(--i) * -2s);
 }
 
+/* an open question stays still while it is read */
+.bubbleRow:has(.qa[open]) {
+  animation-play-state: paused;
+}
+
+.qa {
+  display: grid;
+  justify-items: start;
+  max-width: 100%;
+}
+
+.bubbleRight .qa {
+  justify-items: end;
+}
+
+.bubble {
+  cursor: pointer;
+  list-style: none;
+}
+
+.bubble::-webkit-details-marker {
+  display: none;
+}
+
+.question {
+  flex: 1 1 auto;
+  min-width: 0;
+  text-align: left;
+}
+
+/* the answer, as the reply under the question */
+.answer {
+  max-width: 100%;
+  margin-top: 8px;
+  padding: 14px 18px;
+  border-radius: 6px 22px 22px 22px;
+  background: var(--color-white);
+  color: var(--color-ink-soft);
+  font-size: 0.95rem;
+  line-height: 1.55;
+  text-align: left;
+  box-shadow: 0 12px 30px rgba(20, 12, 60, 0.18);
+  animation: answer-in 0.3s ease-out both;
+}
+
+.bubbleRight .answer {
+  border-radius: 22px 6px 22px 22px;
+  background: #f6f2ff;
+}
+
+.answer p + p {
+  margin-top: 8px;
+}
+
+.answer a {
+  font-weight: 700;
+  color: var(--color-violet-deep);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@keyframes answer-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+/* "Toutes les questions": under the title on a large screen, under the questions on a phone */
+.narrowOnly {
+  display: none;
+}
+
 .bubbleRight {
   justify-content: flex-end;
 }
@@ -267,7 +340,11 @@
 }
 
 .bubble:hover .bubbleArrow {
-  transform: translateX(3px);
+  opacity: 1;
+}
+
+.qa[open] .bubbleArrow {
+  transform: rotate(180deg);
   opacity: 1;
 }
 
@@ -310,6 +387,15 @@
   .inner {
     grid-template-columns: 1fr;
     text-align: center;
+  }
+
+  .wideOnly {
+    display: none;
+  }
+
+  .narrowOnly {
+    display: flex;
+    justify-content: center;
   }
 
   .mascot {

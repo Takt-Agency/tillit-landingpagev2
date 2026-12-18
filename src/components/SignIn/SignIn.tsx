@@ -80,7 +80,7 @@ export default function SignIn() {
       <section className={c('content')} aria-labelledby="signin-title">
             <span className={c('eyebrow')} data-intro="text">Bientôt disponible</span>
             <h1 id="signin-title" className={c('title')}>
-              <span className={c('title-line')} data-intro="text">TilliT arrive</span>
+              <span className={c('title-line')} data-intro="text">tillit arrive</span>
               <span className={c('title-line')} data-intro="text">
                 <span className={c('accent')}>bientôt.</span>
                 <svg className={c('title-spark')} viewBox="0 0 40 40" aria-hidden="true">
@@ -143,7 +143,7 @@ export default function SignIn() {
                 <span className={c('box')} aria-hidden="true">
                   <svg viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-7" /></svg>
                 </span>
-                <span>Je consens à recevoir des e-mails pour être informé du lancement de TilliT.</span>
+                <span>Je consens à recevoir des e-mails pour être informé du lancement de tillit.</span>
               </label>
 
               <button type="submit" className={c('submit')} data-intro="text" disabled={sending}>
@@ -173,7 +173,7 @@ export default function SignIn() {
               />
               <div>
                 <p className={c('success-title')}>{done ? `Merci ${done}, c’est noté\u00a0!` : 'Merci, c’est noté\u00a0!'}</p>
-                <p className={c('success-text')}>On te prévient par e-mail dès que TilliT est disponible.</p>
+                <p className={c('success-text')}>On te prévient par e-mail dès que tillit est disponible.</p>
               </div>
             </div>
 

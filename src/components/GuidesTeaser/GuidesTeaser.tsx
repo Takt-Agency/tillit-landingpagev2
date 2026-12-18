@@ -23,8 +23,12 @@ export default function GuidesTeaser() {
           <div className={styles.headCopy}>
             <p className={ui.eyebrow}>Conseils</p>
             <h2 id="guides-teaser-title" className={ui.title}>
-              Quelques conseils pour <span className={ui.accent}>prêter ou emprunter</span>
+              <span className={styles.lend}>Prêter</span> aujourd’hui n’empêche pas d’
+              <span className={styles.borrow}>emprunter</span> demain
             </h2>
+            <p className={styles.sub}>
+              Des guides pour demander un coup de main, fixer les dates ou en reparler si ça coince.
+            </p>
           </div>
           <Link to="/blog" className={styles.all}>
             Voir tous les guides <Arrow />

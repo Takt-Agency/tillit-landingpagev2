@@ -92,10 +92,21 @@
   color: rgba(255, 255, 255, 0.62);
 }
 
-.bottom p:last-child {
+.bottom p:last-of-type {
   font-family: var(--font-heading);
   font-weight: 700;
   color: #ffc2a8;
+}
+
+.bottom a {
+  color: rgba(255, 255, 255, 0.8);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  transition: color 0.2s ease;
+}
+
+.bottom a:hover {
+  color: var(--color-white);
 }
 
 @media (max-width: 900px) {

@@ -1,13 +1,30 @@
-import { useState, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import styles from './Parcours.module.css';
-import { MAX_AMOUNT, MAX_COUNT, money, plan, type Loan, type Plan, type Role } from './loan';
+import { LeonieAvatar, ThomasAvatar } from '../MoneyFlow/Avatars';
+import {
+  AMOUNT,
+  PLANS,
+  START,
+  confirmed,
+  nextDue,
+  otherOf,
+  personOf,
+  remaining,
+  type Action,
+  type Demo,
+  type Role,
+} from './demo';
 
 type Props = {
-  /** 0 → 3: the four steps of a loan */
+  /** the loan as it is (or the preview of a step the visitor jumped to) */
+  demo: Demo;
+  /** 0 → 3: the step shown */
   step: number;
+  /** whose phone */
   role: Role;
-  loan: Loan;
-  onLoan: (patch: Partial<Loan>) => void;
+  /** false: a preview of the step, nothing can be done on it */
+  interactive: boolean;
+  dispatch: (action: Action) => void;
 };
 
 const TABS: { label: string; icon: ReactNode; active?: boolean }[] = [
@@ -29,196 +46,246 @@ const TABS: { label: string; icon: ReactNode; active?: boolean }[] = [
   },
 ];
 
-/** Step 1: the form. The visitor can really change the loan. */
-function CreateForm({ role, loan, p, onLoan, onAction }: Props & { p: Plan; onAction: (msg: string) => void }) {
-  const contactKey = role === 'lend' ? 'borrower' : 'lender';
-  // what is typed, even while it is not a valid value yet
-  const [draft, setDraft] = useState({
-    name: loan[contactKey],
-    amount: String(loan.amount),
-    count: String(loan.count),
-    date: loan.date,
-  });
+const euro = (n: number) => `${n.toLocaleString('fr-FR')} €`;
 
-  const number = (key: 'amount' | 'count', max: number) => ({
-    type: 'number' as const,
-    inputMode: 'numeric' as const,
-    min: 1,
-    max,
-    step: 1,
-    value: draft[key],
-    onChange: (e: React.ChangeEvent<HTMLInputElement>) => {
-      const typed = e.target.valueAsNumber;
-      if (!Number.isInteger(typed) || typed < 1) {
-        setDraft((d) => ({ ...d, [key]: e.target.value }));
-        return;
-      }
-      const value = Math.min(typed, max);
-      setDraft((d) => ({ ...d, [key]: typed > max ? String(value) : e.target.value }));
-      onLoan({ [key]: value });
-    },
-    // leaving the field puts the last valid value back
-    onBlur: () => setDraft((d) => ({ ...d, [key]: String(loan[key]) })),
-  });
-
-  return (
-    <>
-      <div className={styles.fields}>
-        <label className={styles.field}>
-          Prénom du proche
-          <input
-            maxLength={28}
-            placeholder={loan[contactKey]}
-            value={draft.name}
-            onChange={(e) => {
-              setDraft((d) => ({ ...d, name: e.target.value }));
-              if (e.target.value.trim()) onLoan({ [contactKey]: e.target.value.trim() });
-            }}
-            onBlur={() => setDraft((d) => ({ ...d, name: loan[contactKey] }))}
-          />
-        </label>
-        <label className={`${styles.field} ${styles.fieldHalf}`}>
-          {role === 'lend' ? 'Montant prêté (€)' : 'Montant demandé (€)'}
-          <input {...number('amount', MAX_AMOUNT)} />
-          <small>1 500 € maximum</small>
-        </label>
-        <label className={`${styles.field} ${styles.fieldHalf}`}>
-          Nombre de mensualités
-          <input {...number('count', MAX_COUNT)} />
-          <small>48 max. · 4 ans</small>
-        </label>
-        <div className={styles.monthly}>
-          <small>{role === 'lend' ? 'Tu reçois par mois' : 'Tu rembourses par mois'}</small>
-          <output aria-live="polite">{p.monthly}</output>
-        </div>
-        <label className={styles.field}>
-          Première échéance
-          <input
-            type="date"
-            value={draft.date}
-            onChange={(e) => {
-              setDraft((d) => ({ ...d, date: e.target.value }));
-              if (e.target.valueAsDate) onLoan({ date: e.target.value });
-            }}
-            onBlur={() => setDraft((d) => ({ ...d, date: loan.date }))}
-          />
-        </label>
-      </div>
-      <button
-        type="button"
-        className={styles.action}
-        onClick={() => onAction(role === 'lend' ? 'Proposition préparée' : 'Demande préparée')}
-      >
-        {role === 'lend' ? 'Envoyer la proposition' : 'Envoyer la demande'}
-      </button>
-    </>
-  );
+/** What the phone shows on a step the visitor jumped to (no action on the loan). */
+export function preview(step: number, initiator: Demo['initiator']): Demo {
+  const base = { ...START, initiator };
+  return [
+    base,
+    { ...base, phase: 'countered' as const, plan: 'five' as const },
+    { ...base, phase: 'agreed' as const, plan: 'five' as const },
+    { ...base, phase: 'running' as const, plan: 'five' as const },
+  ][step];
 }
 
-/** The app, as each side sees it at each step. */
-export default function PhoneScreen(props: Props) {
-  const { step, role, loan } = props;
-  const p = plan(loan);
+/** The app, as each side sees the loan. */
+export default function PhoneScreen({ demo: d, step, role, interactive, dispatch }: Props) {
   const lend = role === 'lend';
-  const person = lend ? loan.lender : loan.borrower;
-  const contact = lend ? loan.borrower : loan.lender;
-  // answer of the demo buttons ("Simuler l'accord"…)
-  const [status, setStatus] = useState('');
+  const me = personOf(role);
+  const other = otherOf(me);
+  const plan = PLANS[d.plan];
+  const Avatar = lend ? ThomasAvatar : LeonieAvatar;
 
-  const headings = [
-    lend ? 'Créer un prêt' : 'Créer une demande de prêt',
-    (lend ? 'Proposition envoyée à ' : 'Demande envoyée à ') + contact,
-    'Progression du remboursement',
-    'Prêt soldé',
+  // buttons: only on the step being played
+  const act = (label: string, action: Action, kind: 'main' | 'second' = 'main') =>
+    interactive ? (
+      <button
+        key={label}
+        type="button"
+        className={kind === 'main' ? styles.action : styles.secondAction}
+        onClick={() => dispatch(action)}
+      >
+        {label}
+      </button>
+    ) : null;
+
+  const amountCard = (
+    <div className={styles.mock}>
+      <strong>{euro(AMOUNT)}</strong>
+      <small>Montant du prêt</small>
+    </div>
+  );
+  const planCard = (label: string, text: string) => (
+    <div className={styles.mock}>
+      <small>{label}</small>
+      <b>{text}</b>
+    </div>
+  );
+
+  const phases = [
+    '01 · Avant le virement',
+    '02 · À valider',
+    '03 · Versement',
+    d.phase === 'done' ? '04 · Dernier remboursement' : '04 · Rappels automatiques',
   ];
-  const phases = ['01 · Avant le virement', '02 · À valider'];
 
-  // More than three instalments left: one segment for all of them
-  const showEach = p.remaining.length <= 3;
-
+  let title = `Prêt avec ${other}`;
+  let status = '';
   let body: ReactNode;
-  if (step === 0) {
-    body = <CreateForm {...props} p={p} onAction={setStatus} />;
-  } else if (step === 1) {
-    body = (
-      <>
-        <div className={`${styles.mock} ${styles.agreement}`}>
-          <small>Montant proposé</small>
-          <strong>{money(p.total)}</strong>
-          <b>
-            {loan.count} {loan.count === 1 ? 'remboursement' : 'remboursements'} · {p.monthly}
-          </b>
-          <span>Première échéance : {p.due(0)}</span>
-        </div>
-        <button
-          type="button"
-          className={styles.action}
-          onClick={() =>
-            setStatus('Accord simulé. Le prêteur peut maintenant envoyer l’argent directement.')
-          }
-        >
-          Simuler l’accord
-        </button>
-        <div className={styles.choices}>
-          <button type="button" onClick={() => setStatus('Ton proche propose une modification.')}>
-            Simuler une modification
-          </button>
-          <button type="button" onClick={() => setStatus('Ton proche refuse. Aucun virement à faire.')}>
-            Simuler un refus
-          </button>
-        </div>
-      </>
-    );
-  } else if (step === 2) {
-    body = (
-      <>
-        <div className={styles.mock}>
-          <small>Déjà remboursé</small>
-          <strong className={styles.paid}>{money(p.paid)}</strong>
-          <span>
-            sur {money(p.total)} {lend ? 'prêtés' : 'empruntés'}
-          </span>
-        </div>
-        <div className={styles.mock}>
-          <small>Prochaine échéance</small>
-          <b>
-            {p.due(p.done)} · {money(p.next)}
-          </b>
-        </div>
-        <div className={styles.mock}>
-          <small>{lend ? `${contact} a déclaré` : 'Tu as déclaré'}</small>
-          <b>{money(p.next)}</b>
-          {!lend && <span className={styles.pending}>En attente de confirmation</span>}
-        </div>
-        {lend && (
+
+  switch (d.phase) {
+    case 'draft':
+      if (me === d.initiator) {
+        title = lend ? 'Créer un prêt' : 'Créer une demande de prêt';
+        body = (
           <>
-            <button type="button" className={styles.action} onClick={() => setStatus('Réception confirmée')}>
-              Confirmer la réception
-            </button>
-            <button type="button" className={styles.missing} onClick={() => setStatus('Réception non confirmée')}>
-              Je n’ai pas reçu le virement
-            </button>
+            <div className={styles.fields}>
+              <label className={styles.field}>
+                Prénom du proche
+                <input readOnly value={other} />
+              </label>
+              <label className={`${styles.field} ${styles.fieldHalf}`}>
+                Montant (€)
+                <input readOnly value={AMOUNT} />
+              </label>
+              <label className={`${styles.field} ${styles.fieldHalf}`}>
+                Nombre de mensualités
+                <input readOnly value={1} />
+              </label>
+              <label className={styles.field}>
+                Première échéance
+                <input readOnly value="12/06" />
+              </label>
+            </div>
+            {act(lend ? 'Envoyer la proposition' : 'Envoyer la demande', { type: 'send' })}
           </>
-        )}
-      </>
-    );
-  } else {
-    const note = lend ? 'Échéances et historique disponibles' : 'Carnet de prêt mis à jour';
-    body = (
-      <>
-        <div className={styles.mock}>
-          <small>Total remboursé</small>
-          <strong className={styles.paid}>{money(p.total)}</strong>
-        </div>
-        <div className={styles.mock}>
-          <b>Dernier remboursement confirmé</b>
-          <span>{note}</span>
-        </div>
-        <button type="button" className={styles.action} onClick={() => setStatus(note)}>
-          {lend ? 'Voir le récapitulatif' : 'Voir le Carnet de prêt'}
-        </button>
-      </>
-    );
+        );
+      } else {
+        status = 'Proposition reçue · Aperçu';
+        body = (
+          <>
+            {amountCard}
+            {planCard('Plan initial', PLANS.once.label)}
+          </>
+        );
+      }
+      break;
+
+    case 'sent':
+      status = me === d.initiator ? `Proposition envoyée · En attente de ${other}` : 'Proposition reçue';
+      body = (
+        <>
+          {amountCard}
+          {planCard('Plan initial', PLANS.once.label)}
+          {me !== d.initiator && (
+            <div className={styles.actions}>
+              {act('Proposer 5 × 100 €', { type: 'counter' })}
+              {act('Accepter le plan initial', { type: 'accept' }, 'second')}
+              {act('Refuser', { type: 'refuse' }, 'second')}
+            </div>
+          )}
+        </>
+      );
+      break;
+
+    case 'countered':
+      status = me === d.initiator ? 'Contre-proposition reçue' : `En attente de ${d.initiator}`;
+      body = (
+        <>
+          {amountCard}
+          {planCard('Plan initial', PLANS.once.label)}
+          {planCard('Nouveau plan', PLANS.five.label)}
+          {me === d.initiator && (
+            <div className={styles.actions}>
+              {act('Accepter le nouveau plan', { type: 'accept' })}
+              {act('Refuser', { type: 'refuse' }, 'second')}
+            </div>
+          )}
+        </>
+      );
+      break;
+
+    case 'refused':
+      status = 'Proposition refusée';
+      body = (
+        <>
+          {amountCard}
+          {planCard('Plan initial', PLANS.once.label)}
+          <p className={styles.note}>Aucun prêt n’est validé. Aucun virement à faire.</p>
+          {act('Revenir à la proposition', { type: 'back' })}
+        </>
+      );
+      break;
+
+    case 'agreed':
+      status = 'Accord validé';
+      body = (
+        <>
+          {amountCard}
+          {planCard('Plan validé', plan.label)}
+          {lend ? (
+            act('Noter l’envoi fictif', { type: 'noteSending' })
+          ) : (
+            <p className={styles.note}>Thomas t’envoie l’argent directement, hors de l’app.</p>
+          )}
+        </>
+      );
+      break;
+
+    case 'moneySent':
+      status = lend ? 'Envoi noté · En attente de Léonie' : 'Envoi noté · À confirmer';
+      body = (
+        <>
+          {amountCard}
+          {planCard('Somme versée', euro(AMOUNT))}
+          {!lend && act('Confirmer la réception', { type: 'confirmReceipt' })}
+        </>
+      );
+      break;
+
+    case 'running':
+    case 'done': {
+      const done = d.phase === 'done';
+      status = done ? 'Prêt remboursé' : d.declared ? 'À confirmer' : d.refused ? 'Remboursement refusé' : 'Prêt en cours';
+      const canPropose = !lend && d.plan === 'five' && d.paid === 1 && d.dateChange === 'none' && !d.declared;
+      body = (
+        <>
+          <div className={styles.mock}>
+            <strong className={done ? styles.paid : undefined}>{euro(remaining(d))}</strong>
+            <small>{lend ? 'À recevoir' : 'À rembourser'}</small>
+            <span className={styles.strip} aria-hidden="true">
+              {Array.from({ length: plan.count }, (_, i) => (
+                <span key={i} className={`${styles.segment} ${i < d.paid ? styles.segmentPaid : ''}`}>
+                  {i < d.paid ? '✓ ' : ''}
+                  {euro(plan.each)}
+                </span>
+              ))}
+            </span>
+          </div>
+          {d.declared && (
+            <div className={styles.mock}>
+              <small>{lend ? 'Léonie a déclaré' : 'Tu as déclaré'}</small>
+              <b>{euro(plan.each)}</b>
+              <span className={styles.pending}>{lend ? 'À confirmer de ton côté' : 'En attente de Thomas'}</span>
+            </div>
+          )}
+          {done ? (
+            planCard('Montant confirmé', `${euro(AMOUNT)} sur ${euro(AMOUNT)}`)
+          ) : (
+            <div className={styles.mockRow}>
+              <div className={styles.mock}>
+                <small>Suivi</small>
+                <b>{euro(confirmed(d))} confirmés</b>
+              </div>
+              <div className={styles.mock}>
+                <small>Date prévue</small>
+                <b>{nextDue(d)}</b>
+              </div>
+            </div>
+          )}
+          {d.dateChange === 'proposed' &&
+            planCard('Changement de date', '25 juillet proposé · Le 12 juillet reste prévu')}
+
+          {done ? (
+            act('Rejouer le prêt', { type: 'replay' })
+          ) : lend ? (
+            <>
+              {d.declared && (
+                <div className={styles.actions}>
+                  {act('Valider', { type: 'validate' })}
+                  {act('Refuser', { type: 'refuseDeclaration' }, 'second')}
+                </div>
+              )}
+              {d.dateChange === 'proposed' && (
+                <div className={styles.actions}>
+                  {act('Accepter le 25 juillet', { type: 'acceptDate' })}
+                  {act('Garder le 12 juillet', { type: 'keepDate' }, 'second')}
+                </div>
+              )}
+            </>
+          ) : (
+            !d.declared && (
+              <div className={styles.actions}>
+                {act(`Déclarer le remboursement de ${euro(plan.each)}`, { type: 'declare' })}
+                {canPropose && act('Proposer le 25 juillet', { type: 'proposeDate' }, 'second')}
+              </div>
+            )
+          )}
+        </>
+      );
+      break;
+    }
   }
 
   return (
@@ -226,46 +293,17 @@ export default function PhoneScreen(props: Props) {
       <div className={styles.screenTop}>
         <span className={styles.island} aria-hidden="true" />
         <div className={styles.identity}>
-          Bonjour, {person}
+          Bonjour, {me}
           <span className={styles.avatar} aria-hidden="true">
-            {person.trim()[0]?.toUpperCase()}
+            <Avatar />
           </span>
         </div>
-        {phases[step] && <span className={styles.phase}>{phases[step]}</span>}
-        <h3 className={styles.screenTitle}>{headings[step]}</h3>
-        {step === 2 && (
-          <>
-            <div className={styles.strip} aria-hidden="true">
-              {p.paid > 0 && (
-                <span className={`${styles.segment} ${styles.segmentPaid}`} style={{ flexGrow: p.paid }}>
-                  ✓ {money(p.paid)}
-                </span>
-              )}
-              {showEach ? (
-                p.remaining.map((amount, i) => (
-                  <span key={i} className={styles.segment} style={{ flexGrow: amount }}>
-                    {money(amount)}
-                  </span>
-                ))
-              ) : (
-                <span className={styles.segment} style={{ flexGrow: p.total - p.paid }}>
-                  {p.remaining.length} échéances
-                </span>
-              )}
-            </div>
-            <span className="sr-only">
-              {money(p.paid)} remboursés sur {money(p.total)}. {p.remaining.length} échéance(s) à venir.
-            </span>
-          </>
-        )}
+        <span className={styles.phase}>{phases[step]}</span>
+        <h3 className={styles.screenTitle}>{title}</h3>
+        {status && <p className={styles.screenStatus}>{status}</p>}
       </div>
 
-      <div className={styles.screenBody}>
-        {body}
-        <p className={styles.status} role="status">
-          {status}
-        </p>
-      </div>
+      <div className={styles.screenBody}>{body}</div>
 
       <div className={styles.appBottom} aria-hidden="true">
         <ul className={styles.tabbar}>

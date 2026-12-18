@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type PointerEvent, type ReactNode, type TouchEvent } from 'react';
 import styles from './Exemples.module.css';
 import { STAMP_PATH } from '../../lib/stamp';
 
@@ -21,8 +21,8 @@ const EXAMPLES: Example[] = [
     tilt: -1.6,
     lend: {
       title: 'Je dépanne un ami en fin de mois.',
-      context: '« Je te rends tes 200 € bientôt. » Reste à savoir quand.',
-      answer: 'Vous fixez une date ensemble dans TilliT.',
+      context: '« Je te rends tes 200 € bientôt. » Reste à savoir quand.',
+      answer: 'Vous fixez une date ensemble dans tillit.',
       // bank card
       icon: (
         <>
@@ -33,7 +33,7 @@ const EXAMPLES: Example[] = [
       ),
     },
     borrow: {
-      title: 'Il me manque 300 € pour la rentrée de mon fils.',
+      title: 'Il me manque 300 € pour la rentrée de mon fils.',
       context: 'Le plus dur, c’est de lancer la conversation.',
       answer: 'Tu proposes tes dates de remboursement. Ton proche décide si ça lui convient.',
       // receipt
@@ -45,15 +45,15 @@ const EXAMPLES: Example[] = [
     tilt: 1.2,
     lend: {
       title: 'J’avance le prix du billet d’avion d’un ami.',
-      context: 'Il te remboursera les 600 € après le voyage.',
-      answer: 'Vous fixez la date avant l’achat. TilliT lui envoie un rappel.',
+      context: 'Il te remboursera les 600 € après le voyage.',
+      answer: 'Vous fixez la date avant l’achat. tillit envoie des rappels avant les dates prévues.',
       // paper plane
       icon: <path d="M21 3 3 10.5l7 2.5 2.5 7L21 3zM10 13l4.5-4.5" />,
     },
     borrow: {
       title: 'Mes parents m’aident à payer mon déménagement.',
-      context: 'Ils t’avancent 800 €. Tu veux pouvoir leur dire où tu en es sans refaire les comptes.',
-      answer: 'Vous voyez tous ce qui a été remboursé et ce qu’il reste à payer.',
+      context: 'Ils t’avancent 800 €. Tu veux pouvoir leur dire où tu en es sans refaire les comptes.',
+      answer: 'Vous voyez tous les deux ce qui a été remboursé et ce qu’il reste à payer.',
       // moving truck (the wheels are filled with the stamp colour, over the body)
       icon: (
         <>
@@ -69,8 +69,8 @@ const EXAMPLES: Example[] = [
     tilt: -1,
     lend: {
       title: 'J’aide ma sœur à financer son permis.',
-      context: 'Tu veux éviter que les 1 200 € prêtés reviennent à chaque repas de famille.',
-      answer: 'Vous choisissez les mensualités ensemble. TilliT se charge des rappels.',
+      context: 'Tu veux éviter que les 1 200 € prêtés reviennent à chaque repas de famille.',
+      answer: 'Vous choisissez les mensualités ensemble. tillit se charge des rappels.',
       // driving licence
       icon: (
         <>
@@ -82,7 +82,7 @@ const EXAMPLES: Example[] = [
     },
     borrow: {
       title: 'Un proche me prête de quoi payer la caution.',
-      context: 'Tu dois verser 1 100 € tout de suite, mais tu peux les rembourser en plusieurs fois.',
+      context: 'Tu dois verser 1 100 € tout de suite, mais tu peux les rembourser en plusieurs fois.',
       answer: 'Vous fixez ensemble les dates de remboursement.',
       // key
       icon: (
@@ -103,9 +103,31 @@ const SIDES: { id: Side; label: string }[] = [
 /** French spacing: “?”, “!”, “»” and “€” never start a line on their own. */
 const nb = (s: string) => s.replace(/ ([?!»€])/g, ' $1').replace(/« /g, '« ');
 
-export default function Exemples() {
+type Props = {
+  /** the side of the loan the home page is read from (shared with the hero and the demo) */
+  role: Side;
+  onRole: (role: Side) => void;
+};
+
+export default function Exemples({ role: mode, onRole: setMode }: Props) {
   const rootRef = useRef<HTMLElement>(null);
-  const [mode, setMode] = useState<Side>('lend');
+  // on a phone the cards are a deck: one at a time, a swipe or a dot shows the next one
+  const [shown, setShown] = useState(0);
+  const swipe = useRef<{ x: number; y: number } | null>(null);
+  const onTouchStart = (e: TouchEvent) => {
+    const t = e.touches[0];
+    swipe.current = e.touches.length === 1 ? { x: t.clientX, y: t.clientY } : null;
+  };
+  const onTouchEnd = (e: TouchEvent) => {
+    const start = swipe.current;
+    swipe.current = null;
+    if (!start) return;
+    const t = e.changedTouches[0];
+    const dx = t.clientX - start.x;
+    // a horizontal gesture moves one card at most; a vertical one stays a scroll
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(t.clientY - start.y) * 1.4)
+      setShown((i) => Math.min(EXAMPLES.length - 1, Math.max(0, i + (dx < 0 ? 1 : -1))));
+  };
   // latches once: the section plays its entrance the first time it comes into view
   const [seen, setSeen] = useState(false);
 
@@ -157,7 +179,7 @@ export default function Exemples() {
       <div className={styles.inner}>
         <header className={styles.head}>
           <h2 id="exemples-title" className={styles.title}>
-            Des exemples de prêts <span className={styles.accent}>entre proches.</span>
+            Des exemples de prêts <span className={styles.accent}>entre proches</span>
           </h2>
 
           <div
@@ -180,12 +202,18 @@ export default function Exemples() {
           </div>
         </header>
 
-        <ul className={styles.cards}>
+        <ul
+          className={styles.cards}
+          style={{ '--shown': shown } as CSSProperties}
+          onTouchStart={onTouchStart}
+          onTouchEnd={onTouchEnd}
+        >
           {EXAMPLES.map((ex, i) => (
             <li
               key={ex.lend.title}
               className={`${styles.item} ${styles[ex.tone]}`}
               style={{ '--i': i, '--tilt': `${ex.tilt}deg` } as CSSProperties}
+              data-current={i === shown || undefined}
             >
               <div className={styles.card} onPointerMove={lean} onPointerLeave={rest}>
                 {/* Two faces: the card turns over when the side changes */}
@@ -195,23 +223,20 @@ export default function Exemples() {
                     return (
                       <article
                         key={s.id}
-                        className={`${styles.face} ${s.id === 'borrow' ? styles.faceBack : ''}`}
+                        className={`${styles.face} ${s.id === 'borrow' ? `${styles.faceBack} ${styles.coral}` : styles.violet}`}
                         aria-hidden={mode !== s.id || undefined}
                       >
                         <h3 className={styles.cardTitle}>{nb(copy.title)}</h3>
                         <p className={styles.context}>{nb(copy.context)}</p>
                         <p className={styles.answer}>{nb(copy.answer)}</p>
-                        <div className={styles.foot}>
-                          <span className={styles.num}>{String(i + 1).padStart(2, '0')}</span>
-                          <span className={styles.stamp} aria-hidden="true">
-                            <svg className={styles.stampEdge} viewBox="0 0 100 100">
-                              <path d={STAMP_PATH} />
-                            </svg>
-                            <svg className={styles.stampIcon} viewBox="0 0 24 24">
-                              {copy.icon}
-                            </svg>
-                          </span>
-                        </div>
+                        <span className={styles.stamp} aria-hidden="true">
+                          <svg className={styles.stampEdge} viewBox="0 0 100 100">
+                            <path d={STAMP_PATH} />
+                          </svg>
+                          <svg className={styles.stampIcon} viewBox="0 0 24 24">
+                            {copy.icon}
+                          </svg>
+                        </span>
                       </article>
                     );
                   })}
@@ -220,6 +245,19 @@ export default function Exemples() {
             </li>
           ))}
         </ul>
+
+        <div className={styles.dots} role="group" aria-label="Parcourir les exemples">
+          {EXAMPLES.map((ex, i) => (
+            <button
+              key={ex.lend.title}
+              type="button"
+              className={styles.dot}
+              aria-label={`Afficher l’exemple ${i + 1}`}
+              aria-pressed={i === shown}
+              onClick={() => setShown(i)}
+            />
+          ))}
+        </div>
       </div>
     </section>
   );

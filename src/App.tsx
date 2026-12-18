@@ -11,6 +11,7 @@ import CarnetTiers from './pages/CarnetTiers';
 import Faq from './pages/Faq';
 import Legal from './pages/Legal';
 import SignInPage from './pages/SignIn';
+import Versements from './pages/Versements';
 
 export default function App() {
   return (
@@ -25,6 +26,7 @@ export default function App() {
         <Route path="/recours" element={<Recours />} />
         <Route path="/confiance" element={<CarnetTiers />} />
         <Route path="/faq" element={<Faq />} />
+        <Route path="/versements" element={<Versements />} />
         {/* the waiting list (its component is still called SignIn) */}
         <Route path="/liste-attente" element={<SignInPage />} />
         {/* former address of the waiting list: old links keep working */}

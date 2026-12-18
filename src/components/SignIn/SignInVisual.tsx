@@ -46,7 +46,7 @@ export default function SignInVisual() {
                 <div className={c('screen')}>
                   <span className={c('wallpaper')}></span>
                   <div className={c('statusbar')}>
-                    <span className={c('carrier')}>TilliT</span>
+                    <span className={c('carrier')}>tillit</span>
                     <span className={c('island')}></span>
                     <span className={c('status-icons')}>
                       <svg viewBox="0 0 18 12"><path d="M1 11h2V8H1zM5 11h2V6H5zM9 11h2V3.5H9zM13 11h2V1h-2z" /></svg>
@@ -125,7 +125,7 @@ export default function SignInVisual() {
           </div>
         </div>
 
-        <span className={c('sticker')} data-intro="sticker">Bientôt fini, les relances gênantes</span>
+        <span className={c('sticker')} data-intro="sticker">Moins de relances gênantes.</span>
       </div>
   );
 }

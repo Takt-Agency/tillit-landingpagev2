@@ -22,13 +22,13 @@ const COVERS: Record<string, Cover> = {
   },
   'preter-ou-donner': {
     tone: 'violet',
-    quote: 'Les 2 000 € du 14 mars sont un prêt.',
+    quote: 'Les 2 000 € du 14 mars sont un prêt.',
     // gift
     icon: <path d="M4 10h16v10H4zM3 7h18v3H3zM12 7v13M12 7c-1.5-3-5-3-5-.5S10 7 12 7zM12 7c1.5-3 5-3 5-.5S14 7 12 7z" />,
   },
   'demander-de-l-argent': {
     tone: 'violet',
-    quote: 'Il me manque 400 €. Tu peux me les avancer ?',
+    quote: 'Il me manque 400 €. Tu peux me les avancer ?',
     // speech bubble
     icon: (
       <path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7a2.5 2.5 0 0 1-2.5 2.5H11l-4.5 3.5V16A2.5 2.5 0 0 1 4 13.5v-7zM9 10h6" />
@@ -40,9 +40,17 @@ const COVERS: Record<string, Cover> = {
     // heart
     icon: <path d="M12 20s-7-4.3-7-9.5A3.8 3.8 0 0 1 12 8a3.8 3.8 0 0 1 7 2.5C19 15.7 12 20 12 20z" />,
   },
+  'pourquoi-utiliser-tillit': {
+    tone: 'green',
+    quote: 'J’ai prêté 200 € à un ami.',
+    // two messages
+    icon: (
+      <path d="M3.5 5.5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2H9l-3.5 3v-3a2 2 0 0 1-2-2zM18 8.5h.5a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2v3l-3.5-3H11a2 2 0 0 1-2-2v-.5" />
+    ),
+  },
   'imprevu-echeancier': {
     tone: 'green',
-    quote: 'Est-ce qu’on décale celle de mars ?',
+    quote: 'Est-ce qu’on décale celle de mars ?',
     // calendar
     icon: (
       <>
@@ -53,7 +61,7 @@ const COVERS: Record<string, Cover> = {
   },
   'remboursement-tarde': {
     tone: 'coral',
-    quote: 'Tu as pu faire le versement du 5 ?',
+    quote: 'Tu as pu faire le versement du 5 ?',
     // clock
     icon: (
       <>
@@ -71,7 +79,7 @@ const COVERS: Record<string, Cover> = {
   },
   'niveaux-signature-electronique': {
     tone: 'green',
-    quote: 'Simple, avancée ou qualifiée ?',
+    quote: 'Simple, avancée ou qualifiée ?',
     // pen signing
     icon: <path d="M4 19c3-1 4-4 6-4s1 3 3 3 3-2 5-2M14.5 4.5l3 3L10 15l-3.5.5.5-3.5z" />,
   },

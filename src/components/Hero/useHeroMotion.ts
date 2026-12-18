@@ -60,6 +60,8 @@ export function useHeroMotion(rootRef: RefObject<HTMLElement>, canvasClass: stri
 
     async function load3D() {
       if (saveData || disposed) return;
+      // no floating object in the visual: Three.js is not even loaded
+      if (!visual?.querySelector('[data-anchor]')) return;
       try {
         const { createScene } = await import('./scene3d');
         if (disposed) return;
@@ -150,6 +152,8 @@ export function useHeroMotion(rootRef: RefObject<HTMLElement>, canvasClass: stri
     // Opening sequence
     // ---------------------------------------------------------------------
     function intro() {
+      // the lighter hero has no floating object nor sticker: only animate what is there
+      const has = (key: string) => Boolean(root!.querySelector(`[data-intro="${key}"]`));
       gsap.set('[data-intro]', { autoAlpha: 0 });
       gsap.set(phone, { rotationZ: 5, rotationY: -16, rotationX: 6 });
       gsap.set([lids.l, lids.r], { scaleY: 0 });
@@ -176,18 +180,21 @@ export function useHeroMotion(rootRef: RefObject<HTMLElement>, canvasClass: stri
         .to(body, { rotation: -5, duration: 0.22, ease: 'power2.out', transformOrigin: FEET }, 1.85)
         .to(body, { rotation: 3.5, duration: 0.3, ease: 'power2.inOut' }, 2.07)
         .to(body, { rotation: 0, duration: 0.5, ease: 'elastic.out(1, 0.5)' }, 2.37)
-        .to('[data-intro="spark"]', { autoAlpha: 1, scale: 1, duration: 0.5, stagger: 0.12, ease: 'back.out(2)', startAt: { scale: 0.3, transformOrigin: '50% 50%' } }, 1.9)
         .add(() => {
           floatsShown = true;
           revealFloats();
         }, 1.8)
-        .to('[data-intro="float"]', { autoAlpha: 1, scale: 1, duration: 0.8, stagger: 0.14, ease: 'back.out(1.7)', startAt: { scale: 0.4 } }, 1.8)
         // the cards come out of the screen one after another
         .to('[data-intro="card"]', {
           autoAlpha: 1, scale: 1, y: 0, duration: 0.7, stagger: 0.18, ease: 'back.out(1.9)',
           startAt: { scale: 0.55, y: 24 }, clearProps: 'transform',
-        }, 2.15)
-        .to('[data-intro="sticker"]', { autoAlpha: 1, scale: 1, rotation: 8, duration: 0.6, ease: 'back.out(2.2)', startAt: { scale: 0.5, rotation: 22 } }, 3.0);
+        }, 2.15);
+      if (has('spark'))
+        tl.to('[data-intro="spark"]', { autoAlpha: 1, scale: 1, duration: 0.5, stagger: 0.12, ease: 'back.out(2)', startAt: { scale: 0.3, transformOrigin: '50% 50%' } }, 1.9);
+      if (has('float'))
+        tl.to('[data-intro="float"]', { autoAlpha: 1, scale: 1, duration: 0.8, stagger: 0.14, ease: 'back.out(1.7)', startAt: { scale: 0.4 } }, 1.8);
+      if (has('sticker'))
+        tl.to('[data-intro="sticker"]', { autoAlpha: 1, scale: 1, rotation: 8, duration: 0.6, ease: 'back.out(2.2)', startAt: { scale: 0.5, rotation: 22 } }, 3.0);
     }
 
     if (!reduced) {

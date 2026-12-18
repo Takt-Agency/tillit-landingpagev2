@@ -8,7 +8,7 @@ const COLUMNS = [
     links: [
       { to: '/#parcours', label: 'Comment ça marche' },
       { to: '/#exemples', label: 'Exemples de prêts' },
-      { to: '/#versement', label: 'Le versement' },
+      { to: '/versements', label: 'Le versement' },
       { to: '/liste-attente', label: 'Liste d’attente' },
     ],
   },
@@ -17,9 +17,9 @@ const COLUMNS = [
     links: [
       { to: '/blog', label: 'Conseils' },
       { to: '/faq', label: 'FAQ' },
-      { to: '/notre-histoire', label: 'Pourquoi TilliT ?' },
+      { to: '/notre-histoire', label: 'Qui sommes-nous ?' },
       { to: '/recours', label: 'Si ça coince' },
-      { to: '/confiance', label: 'Carnet de prêt et Tiers de confiance' },
+      { to: '/confiance', label: 'Suivre le prêt ou reprendre le dialogue' },
     ],
   },
   {
@@ -39,7 +39,7 @@ export default function Footer() {
       <div className={styles.inner}>
         <div className={styles.top}>
           <div className={styles.brand}>
-            <Link to="/" aria-label="TilliT, retour à l’accueil">
+            <Link to="/" aria-label="tillit, retour à l’accueil">
               <img src={logoWhite} alt="" width={600} height={212} loading="lazy" decoding="async" />
             </Link>
             <p>Prêter, emprunter et suivre les remboursements entre proches, sans malaise.</p>
@@ -60,13 +60,14 @@ export default function Footer() {
         </div>
 
         <p className={styles.disclaimer}>
-          Les fonds circulent directement entre les deux proches. TilliT aide à organiser le prêt et à
+          Les fonds circulent directement entre les deux proches. tillit aide à organiser le prêt et à
           suivre les remboursements.
         </p>
 
         <div className={styles.bottom}>
-          <p>© 2026 TilliT</p>
+          <p>© 2026 tillit</p>
           <p>Simple entre nous.</p>
+          <a href="mailto:tillit@tillitapp.fr">tillit@tillitapp.fr</a>
         </div>
       </div>
     </footer>

@@ -1,81 +1,50 @@
 import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react';
+import { Link } from 'react-router-dom';
 import styles from './Parcours.module.css';
-import PhoneScreen from './PhoneScreen';
-import { DEFAULT_LOAN, money, plan, type Loan, type Role } from './loan';
+import ui from '../ui/ui.module.css';
+import Arrow from '../ui/Arrow';
+import PhoneScreen, { preview } from './PhoneScreen';
+import MoneyFlow from '../MoneyFlow/MoneyFlow';
+import { LeonieAvatar, ThomasAvatar } from '../MoneyFlow/Avatars';
+import { canSkip, reduce, START, stepOf, type Action, type Demo, type Person, type Role } from './demo';
 import { STAMP_PATH } from '../../lib/stamp';
 
 type Step = {
-  id: string;
   tone: 'violet' | 'coral' | 'blue' | 'green';
   tag: string;
-  title: string;
-  body: string[];
 };
 
 const STEPS: Step[] = [
-  {
-    id: 'accord',
-    tone: 'violet',
-    tag: 'Avant le virement',
-    title: 'On se met d’accord.',
-    body: [
-      'Tu choisis ton proche, le montant et les dates de remboursement, puis tu envoies ta proposition ou ta demande.',
-    ],
-  },
-  {
-    id: 'demarrage',
-    tone: 'coral',
-    tag: 'À valider',
-    title: 'Une proposition à valider.',
-    body: [
-      'La personne qui reçoit la proposition ou la demande voit le récapitulatif. Elle peut accepter, proposer une modification ou refuser.',
-      'Quand vous êtes d’accord, le prêteur vire l’argent directement à son proche. Ensuite, chacun confirme dans TilliT que l’argent a été envoyé ou reçu.',
-    ],
-  },
-  {
-    id: 'remboursements',
-    tone: 'blue',
-    tag: 'Rappels automatiques',
-    title: 'On suit les remboursements.',
-    body: [
-      'L’emprunteur déclare chaque versement. Le prêteur confirme sa réception. Vous voyez tous les deux le même suivi.',
-    ],
-  },
-  {
-    id: 'solde',
-    tone: 'green',
-    tag: 'Dernier remboursement',
-    title: 'C’est soldé.',
-    body: ['Une fois le dernier remboursement confirmé, le prêt est marqué comme remboursé pour vous deux.'],
-  },
+  { tone: 'violet', tag: 'Proposition' },
+  { tone: 'coral', tag: 'Accord' },
+  { tone: 'blue', tag: 'Versement' },
+  { tone: 'green', tag: 'Remboursements' },
 ];
 
-const SIDES: { id: Role; label: string; starter: string }[] = [
-  { id: 'lend', label: 'Je prête', starter: 'Si le prêteur propose' },
-  { id: 'borrow', label: 'J’emprunte', starter: 'Si l’emprunteur propose' },
+const ROLES: { id: Role; label: string }[] = [
+  { id: 'lend', label: 'Je prête' },
+  { id: 'borrow', label: 'J’emprunte' },
 ];
+
+const PEOPLE: Person[] = ['Thomas', 'Léonie'];
+
+/** Steps 01 and 02 depend on who starts: the proposal, then the other one's answer. */
+const OPENING: Record<Person, { title: string; quote: string }[]> = {
+  Thomas: [
+    { title: 'Thomas propose de prêter', quote: 'Je te prête 500 €. Ça te va de me les rendre le 12 juin ?' },
+    { title: 'Léonie propose un autre rythme', quote: 'Plutôt 100 € par mois pendant cinq mois ?' },
+  ],
+  Léonie: [
+    { title: 'Léonie demande à emprunter', quote: 'Tu peux me dépanner de 500 € ? Je te les rends le 12 juin.' },
+    { title: 'Thomas propose un autre rythme', quote: 'Plutôt 100 € par mois pendant cinq mois ?' },
+  ],
+};
 
 /** Below this width the steps are a row to swipe, under the phone. */
 const MOBILE_QUERY = '(max-width: 900px)';
 
-/** What each step means for the side being shown. */
-function perspectives(role: Role, loan: Loan): string[] {
-  const p = plan(loan);
-  const contact = role === 'lend' ? loan.borrower : loan.lender;
-  return role === 'lend'
-    ? [
-        `Tu proposes de prêter ${money(p.total)} à ${contact}.`,
-        `${contact} vérifie ta proposition. Si vous êtes d’accord, tu lui envoies l’argent directement. Vous confirmez ensuite l’envoi et la réception dans TilliT.`,
-        `${contact} a déclaré ${money(p.next)}. Tu confirmes le versement quand il apparaît sur ton compte.`,
-        'Tu retrouves le récapitulatif du prêt et tous les remboursements confirmés.',
-      ]
-    : [
-        `Tu prépares ta demande de ${money(p.total)} à ${contact} et proposes les dates de remboursement.`,
-        `${contact} vérifie ta demande. Si vous êtes d’accord, cette personne t’envoie l’argent directement. Vous confirmez ensuite l’envoi et la réception dans TilliT.`,
-        `Tu déclares ton versement de ${money(p.next)}. Tu vois qu’il attend la confirmation de ${contact}.`,
-        'Le prêt est terminé. Tu retrouves son historique dans ton Carnet de prêt.',
-      ];
-}
+/** French spacing: "?", "!" and "€" never start a line on their own. */
+const nb = (s: string) => s.replace(/ ([?!€])/g, ' $1');
 
 function Stamp({ children, className }: { children: ReactNode; className?: string }) {
   return (
@@ -88,15 +57,38 @@ function Stamp({ children, className }: { children: ReactNode; className?: strin
   );
 }
 
-export default function Parcours() {
+/** A sentence of the person who speaks at that step, with their face. */
+function Chat({ who, quote }: { who: Person; quote: string }) {
+  const Avatar = who === 'Thomas' ? ThomasAvatar : LeonieAvatar;
+  return (
+    <blockquote className={`${styles.perspective} ${styles.chat}`}>
+      <Avatar className={styles.chatAvatar} />
+      <div>
+        <strong>{who}</strong>
+        <p>«&nbsp;{nb(quote)}&nbsp;»</p>
+      </div>
+    </blockquote>
+  );
+}
+
+type Props = {
+  /** the side of the loan the home page is read from (shared with the hero and the examples) */
+  role: Role;
+  onRole: (role: Role) => void;
+};
+
+export default function Parcours({ role, onRole }: Props) {
   const stepsRef = useRef<HTMLDivElement>(null);
   const spinRef = useRef<HTMLDivElement>(null);
+  // the step being read (scroll, swipe or the 01–04 buttons)
   const [active, setActive] = useState(0);
   // `role` is the toggle and the colour of the stage; `screenRole` follows once the phone
   // has turned around.
-  const [role, setRole] = useState<Role>('lend');
-  const [screenRole, setScreenRole] = useState<Role>('lend');
-  const [loan, setLoan] = useState<Loan>(DEFAULT_LOAN);
+  const [screenRole, setScreenRole] = useState<Role>(role);
+  // the loan played by the visitor; changing side never resets it
+  const [demo, setDemo] = useState<Demo>(START);
+  // while the page scrolls to a step on its own, the scroll does not drive the phone
+  const lockUntil = useRef(0);
 
   const cards = () => [...(stepsRef.current?.children ?? [])] as HTMLElement[];
 
@@ -109,6 +101,7 @@ export default function Parcours() {
     let frame = 0;
     const sync = () => {
       frame = 0;
+      if (performance.now() < lockUntil.current) return;
       const els = cards();
       if (!els.length) return;
       let next = 0;
@@ -149,6 +142,8 @@ export default function Parcours() {
     const track = stepsRef.current;
     const els = cards();
     if (!track || !els[index]) return;
+    setActive(index);
+    lockUntil.current = performance.now() + 900;
     if (window.matchMedia(MOBILE_QUERY).matches) {
       track.scrollTo({ left: els[index].offsetLeft - els[0].offsetLeft, behavior: 'smooth' });
     } else {
@@ -156,10 +151,23 @@ export default function Parcours() {
     }
   };
 
-  // Changing side turns the phone around: the screen is swapped while it is edge-on.
+  // An action of the demo: the loan moves on, and the step that follows comes into view.
+  const dispatch = (action: Action) => {
+    const next = reduce(demo, action);
+    setDemo(next);
+    if (stepOf(next.phase) !== active) goTo(stepOf(next.phase));
+  };
+
+  // Changing side (here or in another section) turns the phone around: the screen is swapped
+  // while it is edge-on.
   const pick = (next: Role) => {
-    if (next === role) return;
-    setRole(next);
+    if (next !== role) onRole(next);
+  };
+  useEffect(() => {
+    if (role !== screenRole) turnTo(role);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [role]);
+  const turnTo = (next: Role) => {
     const spin = spinRef.current;
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (!spin || still || !spin.animate) {
@@ -199,40 +207,67 @@ export default function Parcours() {
     e.currentTarget.style.removeProperty('--rx');
   };
 
-  const person = role === 'lend' ? loan.lender : loan.borrower;
+  // The phone plays the loan on its own step; on another step it shows a preview, without actions.
+  const live = active === stepOf(demo.phase);
+  const shown = live ? demo : preview(active, demo.initiator);
+  const opening = OPENING[demo.initiator];
   const sideLabel = role === 'lend' ? 'Côté prêteur' : 'Côté emprunteur';
-  const texts = perspectives(role, loan);
 
   return (
     <section className={styles.band} id="parcours" data-role={role} aria-labelledby="parcours-title">
       <div className={styles.inner}>
-        <h2 id="parcours-title" className={styles.title}>
-          Un prêt en <span className={styles.accent}>4 étapes</span>
-        </h2>
+        <div className={styles.intro}>
+          <p className={styles.eyebrow}>Comment ça marche</p>
+          <h2 id="parcours-title" className={styles.title}>
+            Un prêt en <span className={styles.accent}>4&nbsp;étapes</span>
+          </h2>
+          <p className={styles.introText}>
+            Essaie la démo ci-dessous. Léonie a besoin de 500&nbsp;€ pour sa voiture. Thomas peut l’aider.
+          </p>
+        </div>
 
         <div className={styles.layout}>
-          {/* --- The app, which follows the step being read --- */}
+          {/* --- The app: the side seen, who starts, and the phone --- */}
           <aside
             className={styles.stage}
-            aria-label="Aperçu de l’application"
+            aria-label="Démonstration de l’application"
             onPointerMove={lean}
             onPointerLeave={rest}
           >
             <div className={styles.stageArt} aria-hidden="true" />
 
-            <div className={styles.mode} role="group" aria-label="Point de vue">
-              <span className={styles.modeThumb} aria-hidden="true" />
-              {SIDES.map((s) => (
-                <button
-                  key={s.id}
-                  type="button"
-                  className={`${styles.modeBtn} ${role === s.id ? styles.modeBtnActive : ''}`}
-                  aria-pressed={role === s.id}
-                  onClick={() => pick(s.id)}
-                >
-                  {s.label}
-                </button>
-              ))}
+            <div className={styles.stageChoices}>
+              <div className={styles.mode} role="group" aria-label="Téléphone affiché">
+                <span className={styles.modeThumb} aria-hidden="true" />
+                {ROLES.map((s) => (
+                  <button
+                    key={s.id}
+                    type="button"
+                    className={`${styles.modeBtn} ${role === s.id ? styles.modeBtnActive : ''}`}
+                    aria-pressed={role === s.id}
+                    onClick={() => pick(s.id)}
+                  >
+                    {s.label}
+                  </button>
+                ))}
+              </div>
+              <fieldset className={styles.initiator}>
+                <legend>Qui lance la proposition&nbsp;?</legend>
+                {PEOPLE.map((p) => (
+                  <label key={p}>
+                    <input
+                      type="radio"
+                      name="demo-initiator"
+                      checked={demo.initiator === p}
+                      onChange={() => {
+                        setDemo(reduce(demo, { type: 'pickInitiator', initiator: p }));
+                        if (active !== 0) goTo(0);
+                      }}
+                    />
+                    {p}
+                  </label>
+                ))}
+              </fieldset>
             </div>
 
             {/* Phone in CSS 3D, like the hero: float = idle movement, spin = turn when the
@@ -247,11 +282,12 @@ export default function Parcours() {
                     <div className={styles.phoneFace}>
                       <div className={styles.bezel}>
                         <PhoneScreen
-                          key={`${active}-${screenRole}`}
+                          key={`${active}-${screenRole}-${shown.phase}`}
+                          demo={shown}
                           step={active}
                           role={screenRole}
-                          loan={loan}
-                          onLoan={(patch) => setLoan((l) => ({ ...l, ...patch }))}
+                          interactive={live}
+                          dispatch={dispatch}
                         />
                       </div>
                     </div>
@@ -261,13 +297,13 @@ export default function Parcours() {
               <span className={styles.phoneShadow} aria-hidden="true" />
             </div>
 
-            <nav className={styles.jump} aria-label="Les quatre étapes">
+            <nav className={styles.jump} aria-label="Étapes de la démonstration">
               {STEPS.map((s, i) => (
                 <button
-                  key={s.id}
+                  key={s.tag}
                   type="button"
                   className={`${styles.jumpBtn} ${styles[s.tone]} ${i === active ? styles.jumpBtnActive : ''}`}
-                  aria-label={`Étape ${i + 1} : ${s.title.replace(/\.$/, '')}`}
+                  aria-label={`Étape ${i + 1}. ${s.tag}`}
                   aria-current={i === active ? 'step' : undefined}
                   onClick={() => goTo(i)}
                 >
@@ -277,7 +313,7 @@ export default function Parcours() {
             </nav>
 
             <p className="sr-only" role="status">
-              {sideLabel}, étape {active + 1} sur 4.
+              {sideLabel}, étape {active + 1} sur 4{live ? '' : ', aperçu'}.
             </p>
           </aside>
 
@@ -285,71 +321,83 @@ export default function Parcours() {
 
           {/* --- The four steps --- */}
           <div className={styles.steps} ref={stepsRef}>
-            {STEPS.map((s, i) => (
-              <article
-                key={s.id}
-                id={s.id}
-                className={`${styles.step} ${styles[s.tone]} ${i === active ? styles.stepActive : ''}`}
-              >
-                <p className={styles.count}>
-                  <Stamp>{String(i + 1).padStart(2, '0')}</Stamp>
-                  <span className={styles.tag}>{s.tag}</span>
-                </p>
-                <h3 className={styles.stepTitle}>{s.title}</h3>
-                {s.body.map((text) => (
-                  <p key={text} className={styles.text}>
-                    {text}
-                  </p>
-                ))}
+            <article className={`${styles.step} ${styles.violet} ${active === 0 ? styles.stepActive : ''}`}>
+              <p className={styles.count}>
+                <Stamp>01</Stamp>
+                <span className={styles.tag}>Proposition</span>
+                <span className={styles.time}>2 min</span>
+              </p>
+              <h3 className={styles.stepTitle}>{opening[0].title}</h3>
+              <p className={styles.text}>Le prêt de 500&nbsp;€ sert à réparer la voiture de Léonie.</p>
+              <Chat who={demo.initiator} quote={opening[0].quote} />
+            </article>
 
-                {i === 0 && (
-                  <div className={styles.starts} role="group" aria-label="Qui lance le prêt ?">
-                    {SIDES.map((side) => (
-                      <button
-                        key={side.id}
-                        type="button"
-                        className={styles.startBtn}
-                        aria-pressed={role === side.id}
-                        onClick={() => {
-                          pick(side.id);
-                          goTo(0);
-                        }}
-                      >
-                        {side.starter}
-                      </button>
-                    ))}
-                  </div>
+            <article className={`${styles.step} ${styles.coral} ${active === 1 ? styles.stepActive : ''}`}>
+              <p className={styles.count}>
+                <Stamp>02</Stamp>
+                <span className={styles.tag}>Accord</span>
+              </p>
+              <h3 className={styles.stepTitle}>{opening[1].title}</h3>
+              <p className={styles.text}>
+                {demo.initiator} propose un remboursement en une fois. {demo.initiator === 'Thomas' ? 'Léonie' : 'Thomas'}{' '}
+                propose 100&nbsp;€ par mois pendant cinq mois. Dans les deux plans, le premier paiement est prévu le
+                12&nbsp;juin.
+              </p>
+              <Chat who={demo.initiator === 'Thomas' ? 'Léonie' : 'Thomas'} quote={opening[1].quote} />
+            </article>
+
+            <article className={`${styles.step} ${styles.blue} ${active === 2 ? styles.stepActive : ''}`}>
+              <p className={styles.count}>
+                <Stamp>03</Stamp>
+                <span className={styles.tag}>Versement</span>
+              </p>
+              <h3 className={styles.stepTitle}>Le virement se fait entre vous</h3>
+              <p className={styles.text}>
+                L’accord fixe les dates. Le virement reste à faire&nbsp;: Thomas verse les 500&nbsp;€ directement à
+                Léonie, hors de tillit.
+              </p>
+              <MoneyFlow inline />
+              <p className={styles.text}>
+                Au départ, le prêteur indique qu’il a versé l’argent&nbsp;; l’emprunteur confirme l’avoir reçu. Pour
+                les remboursements, c’est l’inverse quand l’emprunteur déclare un versement.
+              </p>
+            </article>
+
+            <article className={`${styles.step} ${styles.green} ${active === 3 ? styles.stepActive : ''}`}>
+              <p className={styles.count}>
+                <Stamp>04</Stamp>
+                <span className={styles.tag}>Remboursements</span>
+              </p>
+              <h3 className={styles.stepTitle}>Vous suivez les remboursements</h3>
+              <p className={styles.text}>
+                Léonie déclare avoir envoyé 100&nbsp;€. Thomas confirme les avoir reçus&nbsp;: le carnet se met à jour
+                pour vous deux.
+              </p>
+              <p className={styles.text}>
+                Si Léonie a remboursé sans le déclarer, Thomas peut le déclarer lui-même dès qu’il a reçu l’argent.
+                Léonie est prévenue, et ça vaut pour vous deux&nbsp;: pas besoin d’une deuxième confirmation.
+              </p>
+              <div className={styles.stepLinks}>
+                {canSkip(demo) && (
+                  <button type="button" className={styles.startBtn} onClick={() => dispatch({ type: 'skipMonths' })}>
+                    Simuler quelques mois de remboursements
+                  </button>
                 )}
-
-                <div className={styles.perspective}>
-                  <strong>
-                    {sideLabel} · {person}
-                  </strong>
-                  <p>{texts[i]}</p>
-                </div>
-
-                {i === 2 && (
-                  <details className={styles.details}>
-                    <summary>Et si un imprévu arrive ?</summary>
-                    <p>
-                      Si tu sais que tu ne pourras pas payer à temps, préviens ton proche avant
-                      l’échéance. Indique le versement concerné et propose une date que tu penses
-                      pouvoir tenir.
-                    </p>
-                    <p>
-                      Par exemple, Léonie écrit à Thomas&nbsp;: «&nbsp;Je ne pourrai pas verser les
-                      100&nbsp;€ le 12 juin. Est-ce que le 25 juin te conviendrait&nbsp;?&nbsp;»
-                    </p>
-                    <p>
-                      Thomas peut accepter, proposer une autre date ou refuser. Tant que vous n’avez
-                      pas tous les deux accepté le changement, la date prévue reste le 12 juin. S’il
-                      accepte le 25, la nouvelle date apparaît dans le suivi pour vous deux.
-                    </p>
-                  </details>
-                )}
-              </article>
-            ))}
+                <Link to="/recours" className={ui.textLink}>
+                  Si ça coince
+                </Link>
+              </div>
+            </article>
           </div>
+        </div>
+
+        <div className={styles.cta}>
+          <Link to="/liste-attente" className={ui.btn}>
+            Être prévenu du lancement
+            <span className={ui.btnArrow}>
+              <Arrow />
+            </span>
+          </Link>
         </div>
       </div>
     </section>

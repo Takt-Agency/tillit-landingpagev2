@@ -1,125 +1,74 @@
-import { useEffect, useRef, useState, type PointerEvent, type TouchEvent } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import styles from './Hero.module.css';
 import visualStyles from './HeroVisual.module.css';
 import HeroVisual, { type Mode } from './HeroVisual';
-import NoteSlide from './NoteSlide';
-import InteretSlide from './InteretSlide';
 import { useHeroMotion } from './useHeroMotion';
 
-const MODES: { id: Mode; label: string; hint: string }[] = [
-  {
-    id: 'lend',
-    label: 'Je prête',
-    hint: 'Tu vois chaque remboursement arriver, sans avoir à relancer.',
-  },
-  {
-    id: 'borrow',
-    label: 'J’emprunte',
-    hint: 'Tu sais toujours ce qu’il reste à rembourser, et pour quand.',
-  },
+const MODES: { id: Mode; label: string }[] = [
+  { id: 'lend', label: 'Je prête' },
+  { id: 'borrow', label: 'J’emprunte' },
 ];
 
-/** The hero is a slider: one entry per slide (the label names it for screen readers). */
-const SLIDES = ['Un prêt entre proches', 'TilliT Note, 0 €', '0 % d’intérêt'];
-
-/** Time each slide stays on screen while the slider plays on its own. */
-const AUTO_MS = 9000;
-
-/** Attributes of a slide: the ones off screen are out of reach of keyboard and readers. */
-const slideProps = (index: number, current: number) => ({
-  className: `${styles.slide} ${
-    index === current ? styles.slideActive : index < current ? styles.slideBefore : ''
-  }`,
-  role: 'group',
-  'aria-roledescription': 'diapositive',
-  'aria-label': `${index + 1} sur ${SLIDES.length} : ${SLIDES[index]}`,
-  ...(index === current ? {} : { 'aria-hidden': true, inert: '' }),
-});
-
-export default function Hero() {
-  const rootRef = useRef<HTMLElement>(null);
-  // `mode` is the toggle and the colour of the hero (violet when lending, coral when
-  // borrowing); `screenMode` follows once the phone has turned around.
-  const [mode, setMode] = useState<Mode>('lend');
-  const [screenMode, setScreenMode] = useState<Mode>('lend');
-  const motion = useHeroMotion(rootRef, visualStyles.scene3d);
-
-  const [slide, setSlide] = useState(0);
-  // plays on its own until the visitor takes over; waits while hovered or focused
-  const [auto, setAuto] = useState(
-    () => !window.matchMedia('(prefers-reduced-motion: reduce)').matches,
-  );
-  const [paused, setPaused] = useState(false);
-  const running = auto && !paused;
-  const swipe = useRef<{ x: number; y: number } | null>(null);
+/** The "i" next to the cap: a bubble over the text (the block does not move). Closes on Escape or a click elsewhere. */
+function CapInfo() {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
-    if (!running) return;
-    const id = window.setInterval(() => {
-      if (!document.hidden) setSlide((s) => (s + 1) % SLIDES.length);
-    }, AUTO_MS);
-    return () => window.clearInterval(id);
-  }, [running, slide]);
-
-  const goTo = (index: number) => {
-    setAuto(false);
-    setSlide((index + SLIDES.length) % SLIDES.length);
-  };
-
-  const pick = (next: Mode) => {
-    setAuto(false);
-    if (next === mode) return;
-    setMode(next);
-    motion.current.flip(() => setScreenMode(next));
-  };
-
-  // Touch: a horizontal swipe changes slide (not when it starts on a control)
-  const onTouchStart = (e: TouchEvent) => {
-    const t = e.touches[0];
-    const onControl = (e.target as Element).closest('button, a, input');
-    swipe.current = e.touches.length === 1 && !onControl ? { x: t.clientX, y: t.clientY } : null;
-  };
-  const onTouchEnd = (e: TouchEvent) => {
-    const start = swipe.current;
-    swipe.current = null;
-    if (!start) return;
-    const t = e.changedTouches[0];
-    const dx = t.clientX - start.x;
-    const dy = t.clientY - start.y;
-    if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.4) goTo(slide + (dx < 0 ? 1 : -1));
-  };
-
-  // Second slide: its illustration follows the pointer (the offsets are read by the CSS)
-  const follow = (e: PointerEvent<HTMLDivElement>) => {
-    if (e.pointerType !== 'mouse') return;
-    const el = e.currentTarget;
-    el.style.setProperty('--mx', ((e.clientX / window.innerWidth) * 2 - 1).toFixed(3));
-    el.style.setProperty('--my', ((e.clientY / window.innerHeight) * 2 - 1).toFixed(3));
-  };
-  const settle = (e: PointerEvent<HTMLDivElement>) => {
-    e.currentTarget.style.removeProperty('--mx');
-    e.currentTarget.style.removeProperty('--my');
-  };
-
-  const hint = MODES.find((m) => m.id === mode)!.hint;
+    if (!open) return;
+    const close = (e: Event) => {
+      if (e instanceof KeyboardEvent ? e.key === 'Escape' : !ref.current?.contains(e.target as Node)) setOpen(false);
+    };
+    document.addEventListener('pointerdown', close);
+    document.addEventListener('keydown', close);
+    return () => {
+      document.removeEventListener('pointerdown', close);
+      document.removeEventListener('keydown', close);
+    };
+  }, [open]);
 
   return (
-    <section
-      className={styles.hero}
-      id="top"
-      ref={rootRef}
-      // the coral stage belongs to the first slide: the others are always violet
-      data-mode={slide === 0 ? mode : 'lend'}
-      aria-roledescription="carrousel"
-      aria-label="À la une"
-      onPointerEnter={(e) => e.pointerType === 'mouse' && setPaused(true)}
-      onPointerLeave={() => setPaused(false)}
-      onFocus={() => setPaused(true)}
-      onBlur={() => setPaused(false)}
-      onTouchStart={onTouchStart}
-      onTouchEnd={onTouchEnd}
-    >
+    <span className={styles.info} ref={ref}>
+      <button
+        type="button"
+        className={styles.infoBtn}
+        aria-expanded={open}
+        aria-controls="hero-cap-info"
+        aria-label="Informations sur le plafond"
+        onClick={() => setOpen((v) => !v)}
+      >
+        i
+      </button>
+      <span id="hero-cap-info" className={styles.infoBubble} role="note" hidden={!open}>
+        Les prêts de plus de 1&nbsp;500&nbsp;€ ne sont pas pris en charge. Au-delà de ce montant, il faut un écrit
+        pour prouver le prêt. tillit ne remplace pas cet écrit.
+      </span>
+    </span>
+  );
+}
+
+type Props = {
+  /** the side of the loan the home page is read from (shared with the examples and the demo) */
+  role: Mode;
+  onRole: (role: Mode) => void;
+};
+
+export default function Hero({ role, onRole }: Props) {
+  const rootRef = useRef<HTMLElement>(null);
+  // the stage takes the colour of the side at once; the phone follows once it has turned around
+  const [screenMode, setScreenMode] = useState<Mode>(role);
+  const motion = useHeroMotion(rootRef, visualStyles.scene3d);
+
+  // the side can also change from another section (examples, demo): the phone follows
+  useEffect(() => {
+    if (role === screenMode) return;
+    motion.current.flip(() => setScreenMode(role));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [role]);
+
+  return (
+    <section className={styles.hero} id="top" ref={rootRef} data-mode={role} aria-labelledby="hero-title">
       <div className={styles.arches} aria-hidden="true" />
       <div className={`${styles.glow} ${styles.glowA}`} aria-hidden="true" />
       <div className={`${styles.glow} ${styles.glowB}`} aria-hidden="true" />
@@ -127,136 +76,82 @@ export default function Hero() {
       {/* Coral stage of the borrower side: spreads from the phone over the violet one */}
       <div className={styles.coral} aria-hidden="true" />
 
-      <div className={styles.slides}>
-        {/* --- Slide 1: the app, from both sides --- */}
-        <div {...slideProps(0, slide)}>
-          <div className={styles.shell}>
-            <div className={styles.content}>
-              <p className={styles.eyebrow} data-intro="text">
-                L’application française de prêt d’argent
-              </p>
+      <div className={styles.shell}>
+        <div className={styles.content}>
+          <p className={styles.eyebrow} data-intro="text">
+            L’app gratuite pour organiser vos prêts d’argent entre proches.
+          </p>
 
-              <h1 id="hero-title" className={styles.title}>
-                <span className={styles.titleLine} data-intro="text">
-                  Un prêt entre proches.
-                </span>
-                <span className={styles.titleLine} data-intro="text">
-                  Clair <span className={styles.accent}>des deux côtés.</span>
-                  <svg className={styles.titleSpark} viewBox="0 0 40 40" aria-hidden="true">
-                    <path d="M8 6l3 11M20 4l-2 12M30 13l-9 6" />
-                  </svg>
-                </span>
-              </h1>
-
-              <p className={styles.lead} data-intro="text">
-                Pour dépanner un ami, aider un proche ou financer un projet. Vous choisissez
-                ensemble le montant et les dates, puis vous suivez les remboursements au même
-                endroit.
-              </p>
-
-              <div className={styles.side} data-intro="text">
-                <div
-                  className={styles.mode}
-                  role="group"
-                  aria-label="Voir l’application côté prêteur ou côté emprunteur"
-                >
-                  <span className={styles.modeThumb} aria-hidden="true" />
-                  {MODES.map((m) => (
-                    <button
-                      key={m.id}
-                      type="button"
-                      className={`${styles.modeBtn} ${mode === m.id ? styles.modeBtnActive : ''}`}
-                      aria-pressed={mode === m.id}
-                      onClick={() => pick(m.id)}
-                    >
-                      <svg className={styles.modeCheck} viewBox="0 0 16 16" aria-hidden="true">
-                        <path d="M3.5 8.5l3 3 6-7" />
-                      </svg>
-                      {m.label}
-                    </button>
-                  ))}
-                </div>
-                <p className={styles.modeHint} key={mode}>
-                  {hint}
-                </p>
-              </div>
-
-              <div className={styles.actions} data-intro="text">
-                <Link className={styles.cta} to="/liste-attente">
-                  Être prévenu du lancement
-                  <span className={styles.ctaArrow} aria-hidden="true">
-                    <svg viewBox="0 0 20 20">
-                      <path d="M6.5 13.5l7-7M7.5 6.5h6v6" />
-                    </svg>
-                  </span>
-                </Link>
-              </div>
-
-              <p className={styles.note} data-intro="text">
-                Sans intérêt, et l’argent ne passe jamais par TilliT&nbsp;: il va directement de
-                l’un à l’autre. TilliT ne garantit pas le remboursement.
-              </p>
-            </div>
-
-            <HeroVisual mode={screenMode} />
-          </div>
-        </div>
-
-        {/* --- Slide 2: TilliT Note, the free plan --- */}
-        <div {...slideProps(1, slide)} onPointerMove={follow} onPointerLeave={settle}>
-          <div className={styles.shell}>
-            <NoteSlide active={slide === 1} />
-          </div>
-        </div>
-
-        {/* --- Slide 3: 0 % interest --- */}
-        <div {...slideProps(2, slide)} onPointerMove={follow} onPointerLeave={settle}>
-          <div className={styles.shell}>
-            <InteretSlide active={slide === 2} />
-          </div>
-        </div>
-      </div>
-
-      {/* --- Slider controls --- */}
-      <div className={styles.slider} role="group" aria-label="Changer de diapositive" data-intro="text">
-        <button
-          type="button"
-          className={styles.arrow}
-          aria-label="Diapositive précédente"
-          onClick={() => goTo(slide - 1)}
-        >
-          <svg viewBox="0 0 20 20" aria-hidden="true">
-            <path d="M12 5l-5 5 5 5" />
-          </svg>
-        </button>
-        {SLIDES.map((label, i) => (
-          <button
-            key={label}
-            type="button"
-            className={`${styles.dot} ${i === slide ? styles.dotActive : ''}`}
-            aria-label={`Diapositive ${i + 1} : ${label}`}
-            aria-current={i === slide ? 'true' : undefined}
-            onClick={() => goTo(i)}
-          >
-            <span className={styles.dotTrack}>
-              {/* fills up while the slide plays on its own; full once the visitor chose */}
-              <span
-                key={`${slide}-${running}`}
-                className={`${styles.dotFill} ${i === slide && running ? styles.dotFillRun : ''}`}
-              />
+          <h1 id="hero-title" className={styles.title}>
+            <span className={styles.titleLine} data-intro="text">
+              Un prêt que vous
             </span>
-          </button>
-        ))}
-        <button
-          type="button"
-          className={styles.arrow}
-          aria-label="Diapositive suivante"
-          onClick={() => goTo(slide + 1)}
-        >
-          <svg viewBox="0 0 20 20" aria-hidden="true">
-            <path d="M8 5l5 5-5 5" />
-          </svg>
-        </button>
+            <span className={styles.titleLine} data-intro="text">
+              <strong className={styles.accent}>fixez à deux.</strong>
+              <svg className={styles.titleSpark} viewBox="0 0 40 40" aria-hidden="true">
+                <path d="M8 6l3 11M20 4l-2 12M30 13l-9 6" />
+              </svg>
+            </span>
+          </h1>
+
+          <p className={styles.lead} data-intro="text">
+            Vous décidez ensemble du montant et des dates. <br className={styles.wideBreak} />
+            Chacun suit les échéances et reçoit les rappels aux dates fixées. <br className={styles.wideBreak} />
+            Votre carnet de prêt partagé ne se met à jour qu’une fois le versement confirmé par celui qui l’a
+            reçu.
+          </p>
+
+          <div className={styles.side} data-intro="text">
+            <div className={styles.mode} role="group" aria-label="Voir l’application côté prêteur ou côté emprunteur">
+              <span className={styles.modeThumb} aria-hidden="true" />
+              {MODES.map((m) => (
+                <button
+                  key={m.id}
+                  type="button"
+                  className={`${styles.modeBtn} ${role === m.id ? styles.modeBtnActive : ''}`}
+                  aria-pressed={role === m.id}
+                  onClick={() => onRole(m.id)}
+                >
+                  <svg className={styles.modeCheck} viewBox="0 0 16 16" aria-hidden="true">
+                    <path d="M3.5 8.5l3 3 6-7" />
+                  </svg>
+                  {m.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className={styles.note} data-intro="text">
+            <p>
+              Les versements se font directement entre vous,{' '}
+              <span className={styles.nowrap}>hors de l’app.</span> <strong>tillit</strong> garde la trace de vos
+              engagements.
+            </p>
+            <p className={styles.limit}>
+              0&nbsp;% d’intérêt ·{' '}
+              <span className={styles.nowrap}>
+                Jusqu’à 1&nbsp;500&nbsp;€ par prêt
+                <CapInfo />
+              </span>
+            </p>
+            <a className={styles.demoLink} href="#parcours">
+              Voir un prêt en 4 étapes
+            </a>
+          </div>
+
+          <div className={styles.actions} data-intro="text">
+            <Link className={styles.cta} to="/liste-attente">
+              Être prévenu du lancement
+              <span className={styles.ctaArrow} aria-hidden="true">
+                <svg viewBox="0 0 20 20">
+                  <path d="M6.5 13.5l7-7M7.5 6.5h6v6" />
+                </svg>
+              </span>
+            </Link>
+          </div>
+        </div>
+
+        <HeroVisual mode={screenMode} />
       </div>
     </section>
   );

@@ -18,10 +18,10 @@ const LANDING = '54% 92%';
 
 // The awkward reminders TilliT will make unnecessary
 const MESSAGES = [
-  { name: 'Thomas', color: '#3f8fe0', time: 'Hier', text: 'Tu me rembourses quand ?' },
-  { name: 'Emma', color: '#8b63e8', time: 'il y a 4 h', text: 'Tu me dois encore 50 € non ?' },
-  { name: 'Lucas', color: '#ef8068', time: 'il y a 2 h', text: 'Tu peux me faire le virement stp ? 🙏' },
-  { name: 'Nina', color: '#1e8a4c', time: 'À l’instant', text: 'Rembourse-moi les 300 € que je t’ai prêtés' },
+  { name: 'Thomas', color: '#3f8fe0', time: 'Hier', text: 'Tu me rembourses quand ?' },
+  { name: 'Emma', color: '#8b63e8', time: 'il y a 4 h', text: 'Tu me dois encore 50 € non ?' },
+  { name: 'Lucas', color: '#ef8068', time: 'il y a 2 h', text: 'Tu peux me faire le virement stp ? 🙏' },
+  { name: 'Nina', color: '#1e8a4c', time: 'À l’instant', text: 'Rembourse-moi les 300 € que je t’ai prêtés' },
   { name: 'Sarah', color: '#e0559a', time: 'À l’instant', text: 'Petit rappel pour le resto de samedi 😅' },
 ];
 const MAX_CARDS = 3;

@@ -10,7 +10,7 @@ import { GUIDE_GROUPS } from '../content/guides';
 import { matches } from '../lib/search';
 
 const ELSEWHERE = [
-  { to: '/faq', label: 'Les questions fréquentes sur TilliT Note' },
+  { to: '/faq', label: 'Les questions fréquentes sur tillit' },
   { to: '/recours', label: 'Si ça coince' },
   { to: '/confiance', label: 'Le Carnet de prêt et le Tiers de confiance' },
 ];
@@ -59,7 +59,7 @@ export default function Guides() {
           </div>
 
           <div aria-live="polite">
-            {groups.length === 0 && <p className={page.empty}>Aucun guide ne correspond à « {query} ».</p>}
+            {groups.length === 0 && <p className={page.empty}>Aucun guide ne correspond à « {query} ».</p>}
             {groups.map((group) => (
               <section key={group.id} id={group.id} className={page.group} aria-labelledby={`${group.id}-title`}>
                 <h2 id={`${group.id}-title`} className={page.groupTitle}>
@@ -77,7 +77,7 @@ export default function Guides() {
           </div>
 
           <section className={page.closing} style={{ marginTop: 'clamp(40px, 6vw, 80px)' }} aria-labelledby="guides-else">
-            <h2 id="guides-else">Et si ta question est déjà posée ?</h2>
+            <h2 id="guides-else">Et si ta question est déjà posée ?</h2>
             <ul className={page.linkList}>
               {ELSEWHERE.map((link) => (
                 <li key={link.to}>

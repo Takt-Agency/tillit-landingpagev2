@@ -9,33 +9,17 @@ type Screen = {
   name: string;
   loan: string;
   doneLabel: string;
-  doneSub: string;
-  declaredLabel: string;
-  declaredBadge: string;
 };
 
-// One single loan (Thomas lends 500 € to Léonie, five instalments of 100 €),
+// One single loan (Thomas lends 500 € to Léonie, five instalments of 100 € from 12 June),
 // seen from each side: the toggle shows the borrower's phone or the lender's.
 const SCREENS: Record<Mode, Screen> = {
-  borrow: {
-    name: 'Léonie',
-    loan: 'Prêt de Thomas · 500 €',
-    doneLabel: 'Déjà remboursé',
-    doneSub: 'sur 500,00 € empruntés',
-    declaredLabel: 'Tu as déclaré',
-    declaredBadge: 'En attente de confirmation',
-  },
-  lend: {
-    name: 'Thomas',
-    loan: 'Prêt à Léonie · 500 €',
-    doneLabel: 'Déjà reçu',
-    doneSub: 'sur 500,00 € prêtés',
-    declaredLabel: 'Léonie a déclaré',
-    declaredBadge: 'À confirmer de ton côté',
-  },
+  borrow: { name: 'Léonie', loan: 'Prêt de Thomas · 500 €', doneLabel: 'Déjà remboursé' },
+  lend: { name: 'Thomas', loan: 'Prêt à Léonie · 500 €', doneLabel: 'Déjà reçu' },
 };
 
-const STAMPS: StampState[] = ['paid', 'pending', 'due', 'due', 'due'];
+// the first instalment (12 June) is confirmed, the four others are to come
+const STAMPS: StampState[] = ['paid', 'due', 'due', 'due', 'due'];
 
 const TABS = [
   { label: 'Accueil', icon: <path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1v-8z" /> },
@@ -63,6 +47,7 @@ type Props = {
 
 /**
  * Illustration of the hero: decorative, the text content carries the message.
+ * Kept light on purpose (the client found it too busy): the phone, two cards and the mascot.
  * Same composition as the waiting list page: everything is placed in a 680 × 690 box
  * so it scales as one piece. Animated by useHeroMotion (data-intro / data-hero hooks).
  */
@@ -133,7 +118,7 @@ export default function HeroVisual({ mode }: Props) {
                       </div>
 
                       <div className={styles.progress}>
-                        <p className={styles.progressTitle}>Progression du remboursement</p>
+                        <p className={styles.progressTitle}>5 remboursements dès le 12 juin</p>
                         <p className={styles.progressLoan}>{s.loan}</p>
                         <ul className={styles.stamps}>
                           {STAMPS.map((state, i) => (
@@ -170,8 +155,8 @@ export default function HeroVisual({ mode }: Props) {
             <div className={`${styles.card} ${styles.cardDone}`} data-intro="card">
               <div className={styles.cardInner} key={mode}>
                 <p className={styles.cardLabel}>{s.doneLabel}</p>
-                <p className={styles.doneAmount}>100,00&nbsp;€</p>
-                <p className={styles.doneSub}>{s.doneSub}</p>
+                <p className={styles.doneAmount}>100&nbsp;€</p>
+                <p className={styles.doneSub}>sur 500&nbsp;€</p>
               </div>
             </div>
 
@@ -185,49 +170,8 @@ export default function HeroVisual({ mode }: Props) {
               </div>
             </div>
 
-            <div className={`${styles.card} ${styles.cardDeclared}`} data-intro="card">
-              <div className={styles.cardInner} key={mode}>
-                <p className={styles.cardLabel}>{s.declaredLabel}</p>
-                <p className={styles.declaredAmount}>100&nbsp;€</p>
-                <span className={`${styles.badge} ${mode === 'lend' ? styles.badgeLend : ''}`}>
-                  {s.declaredBadge}
-                </span>
-              </div>
-            </div>
           </div>
         </div>
-      </div>
-
-      {/* 3D objects (Three.js) are anchored on these boxes; the SVGs are the fallback */}
-      <div className={`${styles.floatAnchor} ${styles.anchorClock}`} data-anchor="clock" data-intro="float">
-        <svg className={styles.floatFallback} viewBox="0 0 100 100">
-          <circle cx="50" cy="50" r="44" fill="#8b63e8" />
-          <circle cx="50" cy="50" r="34" fill="#f5f1ff" />
-          <path d="M50 30v21l13 8" stroke="#6139cf" strokeWidth="6" strokeLinecap="round" fill="none" />
-        </svg>
-      </div>
-      <div className={`${styles.floatAnchor} ${styles.anchorCheck}`} data-anchor="check" data-intro="float">
-        <svg className={styles.floatFallback} viewBox="0 0 100 100">
-          <rect x="8" y="8" width="84" height="84" rx="22" fill="#fff" />
-          <path
-            d="M30 52l13 13 27-30"
-            stroke="#22b864"
-            strokeWidth="10"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            fill="none"
-          />
-        </svg>
-      </div>
-      <div className={`${styles.floatAnchor} ${styles.anchorBell}`} data-anchor="bell" data-intro="float">
-        <svg className={styles.floatFallback} viewBox="0 0 100 100">
-          <rect x="8" y="8" width="84" height="84" rx="22" fill="#fff" />
-          <path
-            d="M50 26c-11 0-18 8-18 19v11l-6 8h48l-6-8V45c0-11-7-19-18-19zM43 68a7 7 0 0 0 14 0"
-            fill="#8b63e8"
-          />
-          <circle cx="78" cy="22" r="11" fill="#ef4444" />
-        </svg>
       </div>
 
       <svg className={`${styles.spark} ${styles.sparkClock}`} viewBox="0 0 40 50" data-intro="spark">
@@ -258,9 +202,6 @@ export default function HeroVisual({ mode }: Props) {
         </div>
       </div>
 
-      <span className={styles.sticker} data-intro="sticker">
-        Bientôt sur iOS et Android
-      </span>
     </div>
   );
 }

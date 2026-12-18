@@ -2,125 +2,6 @@
    Layout (title + illustration on the left, text on the right, dark band) comes from
    Story.module.css; the 3D stages and cards from components/Float3D. */
 
-/* --- 1. The recap of a loan: amount, progress, the repayments and their status --- */
-.recap {
-  display: grid;
-  gap: 14px;
-  padding: clamp(18px, 2.4vw, 24px);
-  background:
-    radial-gradient(90% 70% at 100% 0%, rgba(139, 99, 232, 0.1), transparent 60%),
-    var(--color-white);
-}
-
-/* room for the 3D coin, next to the amount */
-.recapHead {
-  display: grid;
-  gap: 2px;
-  margin-right: 84px;
-}
-
-.recapLabel {
-  font-family: var(--font-heading);
-  font-weight: 700;
-  font-size: 0.78rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--color-ink-mute);
-}
-
-.amount {
-  font-family: var(--font-heading);
-  font-weight: 700;
-  font-size: clamp(2rem, 3.4vw, 2.6rem);
-  line-height: 1.05;
-  letter-spacing: -0.02em;
-  color: var(--color-ink);
-}
-
-.bar {
-  height: 10px;
-  border-radius: var(--radius-full);
-  background: var(--color-violet-light);
-  overflow: hidden;
-}
-
-.bar span {
-  display: block;
-  width: 66.6%;
-  height: 100%;
-  border-radius: inherit;
-  background: linear-gradient(90deg, #8b63e8, #22b864);
-  transform: scaleX(0);
-  transform-origin: 0 50%;
-  transition: transform 1s 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-
-.rows {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: 8px;
-}
-
-.rows li {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 10px 12px;
-  border-radius: 14px;
-  background: #f8f5ff;
-  font-family: var(--font-heading);
-  font-weight: 700;
-  font-size: 0.95rem;
-  line-height: 1.3;
-  color: var(--color-ink);
-  opacity: 0;
-  transform: translateY(10px);
-  transition:
-    opacity 0.4s ease,
-    transform 0.5s cubic-bezier(0.2, 0.8, 0.3, 1);
-}
-
-.rows li:nth-child(2) {
-  transition-delay: 0.14s;
-}
-
-.rows li:nth-child(3) {
-  transition-delay: 0.28s;
-}
-
-.date {
-  color: var(--color-ink-soft);
-}
-
-.status {
-  margin-left: auto;
-  padding: 4px 10px;
-  border-radius: var(--radius-full);
-  font-size: 0.8rem;
-  white-space: nowrap;
-}
-
-.done {
-  background: #e3f5ea;
-  color: var(--color-green);
-}
-
-.wait {
-  background: var(--color-coral-pale);
-  color: #c2492f;
-}
-
-.seen .bar span {
-  transform: none;
-}
-
-.seen .rows li {
-  opacity: 1;
-  transform: none;
-}
-
 /* --- 2. The loan is settled: a full ring, the stamp (on the dark band) --- */
 .settled {
   display: grid;
@@ -184,13 +65,14 @@
 
 /* a rubber stamp, pressed once the ring is full */
 .stamp {
-  padding: 6px 18px;
+  padding: 6px 14px;
   border: 2px solid #3ddc84;
   border-radius: 12px;
   font-family: var(--font-heading);
   font-weight: 700;
-  font-size: 1.05rem;
-  letter-spacing: 0.12em;
+  font-size: clamp(0.8rem, 1.4vw, 0.95rem);
+  letter-spacing: 0.08em;
+  white-space: nowrap;
   text-transform: uppercase;
   color: #3ddc84;
   opacity: 0;
@@ -322,8 +204,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .bar span,
-  .rows li,
   .stamp,
   .person,
   .stuck,
@@ -332,8 +212,6 @@
     transition: none;
   }
 
-  .bar span,
-  .rows li,
   .person {
     opacity: 1;
     transform: none;
@@ -351,5 +229,476 @@
   .help,
   .ring circle:last-child {
     stroke-dashoffset: 0;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* "Aperçu": the loan booklet, as a small passport (CarnetBook.tsx)    */
+/* ------------------------------------------------------------------ */
+/* under the text of its section, across both columns */
+.bookWrap.bookWrap {
+  grid-column: 1 / -1;
+  justify-self: center;
+  width: 100%;
+  max-width: 880px;
+}
+
+.book {
+  display: grid;
+  gap: 0;
+}
+
+.bookTitle {
+  margin: 0 0 6px 4px;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  color: var(--color-violet-deep);
+}
+
+/* tabs that stick out of the cover */
+.tabs {
+  display: flex;
+  gap: 6px;
+  padding-left: 16px;
+}
+
+.tabs button {
+  min-height: 42px;
+  padding: 0 18px;
+  border-radius: 14px 14px 0 0;
+  border: 1px solid rgba(91, 53, 213, 0.25);
+  border-bottom: 0;
+  background: var(--color-violet-light);
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 0.92rem;
+  color: #3b1d86;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.tabs button[aria-current='page'] {
+  border-color: transparent;
+  background: #4f2aa8;
+  color: var(--color-white);
+}
+
+/* the cover: deep violet, fine diagonal grain, gilded edge */
+.cover {
+  padding: 12px;
+  border-radius: 22px;
+  background:
+    repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.05) 0 2px, transparent 2px 7px),
+    linear-gradient(160deg, #5f35c4 0%, #3d1d8f 100%);
+  box-shadow:
+    inset 0 0 0 2px rgba(255, 214, 140, 0.35),
+    0 26px 50px -20px rgba(45, 20, 120, 0.6);
+}
+
+.spread {
+  display: grid;
+  border-radius: 12px;
+  background: #fff8ec;
+  box-shadow: inset 0 0 0 1px rgba(120, 90, 40, 0.12), 0 2px 0 #e9dcc4;
+  outline: none;
+  animation: page-turn 0.35s ease-out both;
+}
+
+.spread:focus-visible {
+  box-shadow: 0 0 0 3px var(--color-violet), 0 2px 0 #e9dcc4;
+}
+
+@keyframes page-turn {
+  from {
+    opacity: 0;
+    transform: perspective(900px) rotateY(-8deg);
+    transform-origin: 0 50%;
+  }
+}
+
+.sheet {
+  display: grid;
+  gap: 10px;
+  padding: 16px 18px 18px;
+  color: var(--color-ink);
+}
+
+.sheet + .sheet {
+  border-top: 1.5px dashed rgba(120, 90, 40, 0.25);
+}
+
+/* wide screens: the booklet lies open, two pages side by side and a fold in the middle */
+@media (min-width: 760px) {
+  .spread {
+    grid-template-columns: 1fr 1fr;
+    background:
+      linear-gradient(90deg, transparent calc(50% - 18px), rgba(120, 90, 40, 0.1) 50%, transparent calc(50% + 18px)),
+      #fff8ec;
+  }
+
+  .sheet {
+    align-content: start;
+    padding: 22px 26px 24px;
+  }
+
+  .sheet + .sheet {
+    border-top: 0;
+    border-left: 1.5px dashed rgba(120, 90, 40, 0.25);
+  }
+}
+
+.sheet h4 {
+  margin: 0;
+  font-size: 1.2rem;
+}
+
+.kicker {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 0.74rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #6b5a86;
+}
+
+.bookHint {
+  margin: 0;
+  font-size: 0.86rem;
+  line-height: 1.45;
+  color: var(--color-ink-soft);
+}
+
+/* profile */
+.profile {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.profile p {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--color-ink-soft);
+}
+
+.profileAvatar {
+  width: 52px;
+  height: 52px;
+  flex-shrink: 0;
+}
+
+.total {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0;
+  padding: 8px 14px;
+  border-radius: 12px;
+  background: #e8dcfb;
+  font-weight: 600;
+}
+
+.total strong {
+  font-family: var(--font-heading);
+  font-size: 1.5rem;
+}
+
+.privacy {
+  display: grid;
+  gap: 6px;
+}
+
+.privacy label {
+  font-family: var(--font-heading);
+  font-weight: 700;
+}
+
+.privacy select {
+  min-height: 42px;
+  padding: 0 10px;
+  border-radius: 10px;
+  border: 1px solid rgba(91, 53, 213, 0.3);
+  background: var(--color-white);
+  font: inherit;
+  color: var(--color-ink);
+}
+
+.privacy p {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--color-ink-mute);
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin: 0;
+}
+
+.stats > div {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: #f1e9da;
+}
+
+.stats > div[data-tone='lend'] {
+  background: #ebe2fb;
+}
+
+.stats > div[data-tone='borrow'] {
+  background: #fde3d9;
+}
+
+.stats dt {
+  font-size: 0.82rem;
+  line-height: 1.3;
+  color: var(--color-ink-soft);
+}
+
+.stats dd {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 1.3rem;
+}
+
+/* history */
+.group {
+  display: grid;
+  gap: 8px;
+  padding-top: 8px;
+}
+
+.group + .group {
+  border-top: 1.5px dashed rgba(120, 90, 40, 0.25);
+}
+
+.loans {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.loanBtn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 16px;
+  border-radius: 14px;
+  border: 1px solid rgba(91, 53, 213, 0.2);
+  background: #ebe2fb;
+  text-align: left;
+  color: var(--color-ink);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.loanBtn[data-tone='borrow'] {
+  border-color: rgba(226, 88, 62, 0.25);
+  background: #fde3d9;
+}
+
+.loanBtn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 20px -12px rgba(45, 20, 120, 0.45);
+}
+
+.loanBtn > span:first-child {
+  display: grid;
+  gap: 2px;
+}
+
+.loanBtn b {
+  font-family: var(--font-heading);
+  font-size: 1.02rem;
+}
+
+.loanBtn small {
+  font-size: 0.86rem;
+  color: var(--color-ink-soft);
+}
+
+.openLabel {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 0.86rem;
+  color: #3b1d86;
+}
+
+/* one loan */
+.loanMeta {
+  margin: -4px 0 0;
+  color: var(--color-ink-soft);
+}
+
+.left {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0;
+  padding: 8px 14px;
+  border-radius: 12px;
+  background: #e8dcfb;
+}
+
+.left[data-tone='borrow'] {
+  background: #fde3d9;
+}
+
+.left strong {
+  font-family: var(--font-heading);
+  font-size: 1.5rem;
+}
+
+.repayment {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1.5px dashed rgba(120, 90, 40, 0.3);
+}
+
+.repayment > div {
+  display: grid;
+}
+
+.repayment strong {
+  font-family: var(--font-heading);
+  font-size: 1.3rem;
+}
+
+.repayment span {
+  font-size: 0.86rem;
+  color: var(--color-ink-soft);
+}
+
+.repayment .repaymentState {
+  padding: 4px 10px;
+  border-radius: var(--radius-full);
+  background: #f1e9da;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  color: #6b5a86;
+}
+
+.repayment[data-state='declare'] .repaymentState {
+  background: var(--color-coral-pale);
+  color: #b4432e;
+}
+
+/* the stamp, pressed once Thomas confirms */
+.repayment .confirmedStamp {
+  padding: 6px 12px;
+  border: 2px solid #3b1d86;
+  border-radius: 8px;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: #3b1d86;
+  transform: rotate(-6deg);
+  animation: stamp-press 0.4s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+}
+
+@keyframes stamp-press {
+  from {
+    opacity: 0;
+    transform: rotate(-6deg) scale(1.7);
+  }
+}
+
+.bookAction {
+  justify-self: start;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 12px;
+  background: #4f2aa8;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  color: var(--color-white);
+  transition: background 0.2s ease;
+}
+
+.bookAction:hover {
+  background: #3b1d86;
+}
+
+.dues {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.dues li {
+  display: grid;
+  grid-template-columns: 1fr auto 6.5em;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 0;
+  border-bottom: 1px dashed rgba(120, 90, 40, 0.2);
+}
+
+.dues b {
+  font-family: var(--font-heading);
+}
+
+.dues em {
+  font-style: normal;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 0.86rem;
+  text-align: right;
+  color: #4f2aa8;
+}
+
+.dues li[data-state='confirme'] em {
+  color: #1e7a47;
+}
+
+.dues li[data-state='retard'] em {
+  color: #c2492f;
+}
+
+.dues li[data-state='aconfirmer'] em {
+  color: #b4432e;
+}
+
+/* under the cover: where we are, and the way to the next page */
+.bookNav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 10px;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 0.9rem;
+  color: var(--color-ink-soft);
+}
+
+.bookNav button {
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 12px;
+  background: #4f2aa8;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  color: var(--color-white);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spread,
+  .repayment .confirmedStamp {
+    animation: none;
   }
 }

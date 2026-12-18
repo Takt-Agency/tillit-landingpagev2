@@ -1,10 +1,10 @@
-import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useEffect, useState, type MouseEvent } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import page from './Page.module.css';
 import ui from '../components/ui/ui.module.css';
 import Arrow from '../components/ui/Arrow';
 import PageHero from '../components/PageHero/PageHero';
-import RoleToggle, { type Mode } from '../components/ui/RoleToggle';
+import RoleToggle, { type FilterMode } from '../components/ui/RoleToggle';
 import Waitlist from '../components/Waitlist/Waitlist';
 import { useTitle } from '../components/ui/useTitle';
 import { FAQ_THEMES } from '../content/faq';
@@ -14,11 +14,13 @@ const text = (html: string) => html.replace(/<[^>]+>/g, ' ');
 
 export default function Faq() {
   useTitle('Questions fréquentes');
-  const [mode, setMode] = useState<Mode>('lend');
+  const [mode, setMode] = useState<FilterMode>('all');
   const [query, setQuery] = useState('');
+  const { hash } = useLocation();
+  const navigate = useNavigate();
 
   // 'p': the one who lends ("prêteur"), 'e': the one who borrows ("emprunteur")
-  const side = mode === 'lend' ? 'p' : 'e';
+  const side = mode === 'lend' ? 'p' : mode === 'borrow' ? 'e' : '';
   const themes = FAQ_THEMES.map((theme) => ({
     ...theme,
     items: theme.items.filter(
@@ -26,12 +28,30 @@ export default function Faq() {
     ),
   })).filter((theme) => theme.items.length > 0);
 
+  // /faq#pret-deja-verse: the question is opened and brought into view
+  useEffect(() => {
+    const id = decodeURIComponent(hash.slice(1));
+    const el = id ? document.getElementById(id) : null;
+    if (!(el instanceof HTMLDetailsElement)) return;
+    el.open = true;
+    requestAnimationFrame(() => el.scrollIntoView({ behavior: 'smooth', block: 'center' }));
+  }, [hash]);
+
+  // links to our own pages inside the answers stay in the app
+  const onAnswerClick = (e: MouseEvent<HTMLDivElement>) => {
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const href = (e.target as HTMLElement).closest('a')?.getAttribute('href');
+    if (!href || !href.startsWith('/')) return;
+    e.preventDefault();
+    navigate(href);
+  };
+
   return (
     <main id="contenu">
       <PageHero
         eyebrow="FAQ"
         title="Questions fréquentes"
-        lead="Ce qu’il faut savoir pour prêter ou emprunter avec TilliT Note."
+        lead="Ce qu’il faut savoir pour prêter ou emprunter avec tillit."
         mascot="attentive"
       />
 
@@ -39,7 +59,7 @@ export default function Faq() {
         <div className={`${page.inner} ${page.narrow}`}>
           <div className={page.tools}>
             <div className={page.toolsRow}>
-              <RoleToggle mode={mode} onChange={setMode} />
+              <RoleToggle mode={mode} onChange={setMode} withAll label="Filtrer les questions" />
               <label className={page.search}>
                 <span className="sr-only">Rechercher une question</span>
                 <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -63,8 +83,8 @@ export default function Faq() {
             </ul>
           </div>
 
-          <div aria-live="polite">
-            {themes.length === 0 && <p className={page.empty}>Aucune question ne correspond à « {query} ».</p>}
+          <div aria-live="polite" onClick={onAnswerClick}>
+            {themes.length === 0 && <p className={page.empty}>Aucune question ne correspond à « {query} ».</p>}
             {themes.map((theme) => (
               <section
                 key={theme.id}
@@ -77,7 +97,7 @@ export default function Faq() {
                 </h2>
                 <div className={page.questions}>
                   {theme.items.map((item) => (
-                    <details key={item.q} className={ui.qa}>
+                    <details key={item.id} id={item.id} className={ui.qa}>
                       <summary>{item.q}</summary>
                       <div className={ui.qaBody} dangerouslySetInnerHTML={{ __html: item.html }} />
                     </details>

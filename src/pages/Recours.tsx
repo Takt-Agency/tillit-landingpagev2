@@ -1,4 +1,5 @@
 import { useRef, type ReactNode } from 'react';
+import { Link } from 'react-router-dom';
 import page from './Page.module.css';
 import PageHero from '../components/PageHero/PageHero';
 import GuideCard from '../components/GuidesTeaser/GuideCard';
@@ -11,7 +12,7 @@ import { useScene3D } from '../components/ui/useScene3D';
 import { article } from '../content/guides';
 
 const MESSAGE =
-  'On avait prévu 100 € le 12. Est-ce qu’on peut en parler et fixer une date qui marche pour nous deux ?';
+  'On avait prévu 100 € le 12. Est-ce qu’on peut en parler et fixer une date qui marche pour nous deux ?';
 
 /** One step of the page: its number on the rail, then the panel. */
 function Step({ n, children }: { n: number; children: ReactNode }) {
@@ -76,15 +77,15 @@ function DocsVisual() {
 }
 
 export default function Recours() {
-  useTitle('Si ça coince');
+  useTitle('Ton proche ne t’a pas remboursé ?');
   const next = article('remboursement-tarde')!;
 
   return (
     <main id="contenu">
       <PageHero
         back={{ to: '/blog', label: 'Tous les guides' }}
-        title="Si ça coince"
-        lead="Un remboursement tarde ? Commence par vérifier ce qui était prévu, puis rouvre la discussion avec ton proche."
+        title="Ton proche ne t’a pas remboursé ?"
+        lead="Un remboursement tarde ? Commence par vérifier ce qui était prévu, puis rouvre la discussion avec ton proche."
         visual={<HeroFloat mascot="preoccupee" objects={['bubble', 'clock', 'bell']} />}
       />
       <div className={page.body}>
@@ -95,8 +96,9 @@ export default function Recours() {
                 <div className={r.text}>
                   <h2 id="recours-verifier">Vérifier ensemble</h2>
                   <p>
-                    Reprenez le montant, la date convenue et les versements déjà confirmés. Si ton proche dit
-                    avoir fait un virement, vérifiez la date et le montant avant de confirmer la réception.
+                    Vérifie dans le <Link to="/confiance">carnet de prêt</Link> le montant et la date convenus,
+                    puis les remboursements déjà confirmés. Si ton proche dit avoir fait un virement, vérifie que
+                    tu l’as bien reçu avant de le confirmer.
                   </p>
                 </div>
                 <ChecksVisual />
@@ -107,7 +109,7 @@ export default function Recours() {
               <section className={r.panel} aria-labelledby="recours-proposer">
                 <div className={r.text}>
                   <h2 id="recours-proposer">Proposer une suite concrète</h2>
-                  <p>Une nouvelle date s’applique dans le suivi une fois acceptée des deux côtés.</p>
+                  <p>L’ancienne date reste celle prévue tant que vous n’avez pas accepté la nouvelle à deux.</p>
                 </div>
                 {/* the message to send, ready to copy; a 3D clock for the new date */}
                 <MessageCard label="Ce que tu peux écrire" message={MESSAGE} object="clock" className={r.visual} />
@@ -120,8 +122,8 @@ export default function Recours() {
                   <h2 id="recours-arret">Si la discussion s’arrête</h2>
                   <p>
                     Garde les éléments dont tu disposes, comme votre accord, les échanges et les
-                    justificatifs. TilliT aide au suivi du prêt. Pour connaître les démarches adaptées à ta
-                    situation, consulte les informations officielles.{' '}
+                    justificatifs. tillit ne tranche pas le désaccord et ne recouvre pas l’argent pour toi. Pour
+                    connaître les démarches adaptées à ta situation, consulte les informations officielles.{' '}
                     <a
                       href="https://www.service-public.gouv.fr/particuliers/vosdroits/F2975"
                       target="_blank"

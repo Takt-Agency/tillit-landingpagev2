@@ -1,5 +1,6 @@
-/* "Des exemples de prêts entre proches." Three tilted cards, one per loan.
-   The toggle shows each loan from the lender's side or the borrower's: the cards turn over. */
+/* "Des exemples de prêts entre proches". Three tilted cards, one per loan.
+   The toggle (shared with the hero and the demo) shows each loan from the lender's side, in
+   violet, or the borrower's, in coral: the cards turn over. On a phone: one card at a time. */
 
 .section {
   padding: var(--section-space) 0;
@@ -38,12 +39,12 @@
 }
 
 .accent {
-  color: var(--color-violet-deep);
+  color: #c45844;
   transition: color 0.4s ease;
 }
 
 .section[data-mode='borrow'] .accent {
-  color: #d9553c;
+  color: #7043ba;
 }
 
 .mode {
@@ -185,6 +186,8 @@
 }
 
 .face {
+  position: relative;
+  isolation: isolate;
   grid-area: 1 / 1;
   display: flex;
   flex-direction: column;
@@ -237,34 +240,19 @@
   font-weight: 700;
 }
 
-.foot {
-  margin-top: auto;
-  padding-top: 14px;
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-}
-
-.num {
-  padding: 3px 11px;
-  border-radius: var(--radius-full);
-  background: rgba(255, 255, 255, 0.7);
-  font-family: var(--font-heading);
-  font-weight: 700;
-  font-size: 0.72rem;
-  letter-spacing: 0.08em;
-  color: var(--deep);
-}
-
-/* scalloped stamp: slides a little against the lean of the card, for depth */
+/* scalloped stamp, in the background of the card: the text of the situation comes first.
+   It slides a little against the lean of the card, for depth. */
 .stamp {
-  position: relative;
+  position: absolute;
+  z-index: -1;
+  right: 12px;
+  top: 12px;
   width: clamp(72px, 7vw, 90px);
   aspect-ratio: 1;
-  margin: 0 -4px -4px 0;
+  opacity: 0.2;
   transform: translate(var(--px, 0px), var(--py, 0px)) rotate(-10deg);
-  filter: drop-shadow(0 8px 12px rgba(var(--shadow), 0.3));
   transition: transform 0.35s ease-out;
+  pointer-events: none;
 }
 
 .stampEdge {
@@ -299,6 +287,11 @@
   }
 }
 
+/* dots of the deck: phone only */
+.dots {
+  display: none;
+}
+
 /* ------------------------------------------------------------------ */
 /* Responsive                                                          */
 /* ------------------------------------------------------------------ */
@@ -316,5 +309,68 @@
 
   .face {
     min-height: 220px;
+  }
+}
+
+/* Phone: the three cards become a deck, one card at a time (index in --shown) */
+@media (max-width: 767px) {
+  .cards {
+    display: flex;
+    gap: 0;
+    overflow: hidden;
+    touch-action: pan-y;
+  }
+
+  .item,
+  .section[data-seen] .item {
+    flex: 0 0 100%;
+    min-width: 0;
+    padding: 6px 4px 14px;
+    transform: translateX(calc(var(--shown, 0) * -100%));
+    transition: transform 0.3s ease-out, opacity 0.5s ease;
+  }
+
+  /* only the card shown can be read or reached */
+  .item:not([data-current]) {
+    visibility: hidden;
+    transition: transform 0.3s ease-out, opacity 0.5s ease, visibility 0s linear 0.3s;
+  }
+
+  .dots {
+    display: flex;
+    justify-content: center;
+    margin-top: 6px;
+  }
+
+  .dot {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+  }
+
+  .dot::before {
+    content: '';
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #b8acd0;
+    transition: transform 0.2s ease, background 0.2s ease;
+  }
+
+  .dot[aria-pressed='true']::before {
+    transform: scale(1.4);
+    background: var(--color-violet-deep);
+  }
+
+  .section[data-mode='borrow'] .dot[aria-pressed='true']::before {
+    background: #c94b34;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .item,
+  .section[data-seen] .item {
+    transition: none;
   }
 }

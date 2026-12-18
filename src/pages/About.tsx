@@ -12,7 +12,7 @@ import { useSeen } from '../components/ui/useSeen';
 import { useScene3D } from '../components/ui/useScene3D';
 import { MASCOTS } from '../components/ui/mascots';
 
-/** The paradox of the first paragraph as a conversation, a 3D clock on the corner ("quand ?"). Decorative. */
+/** Where tillit comes from: a lender asks for the money back and each one remembers it differently. A 3D clock on the corner. Decorative. */
 function ChatVisual() {
   const ref = useRef<HTMLDivElement>(null);
   const [cardRef, seen] = useSeen<HTMLDivElement>(0.4);
@@ -22,11 +22,11 @@ function ChatVisual() {
       <div ref={cardRef} className={`${f.card} ${a.chat} ${seen ? a.seen : ''}`}>
         <div className={`${a.row} ${a.rowOut}`}>
           <span className={a.avatar} />
-          <p className={a.msg}>Tu penses pouvoir me rembourser quand&nbsp;?</p>
+          <p className={a.msg}>Tu peux me rendre les 150&nbsp;€ que je t’ai prêtés&nbsp;?</p>
         </div>
         <div className={`${a.row} ${a.rowIn}`}>
           <span className={a.avatar} />
-          <p className={a.msg}>Tu ne me fais pas confiance&nbsp;?</p>
+          <p className={a.msg}>Tu veux en faire quoi&nbsp;?</p>
         </div>
         <div className={`${a.row} ${a.rowOut} ${a.rowTyping}`}>
           <span className={a.avatar} />
@@ -108,14 +108,13 @@ function ClosingVisual() {
 }
 
 export default function About() {
-  useTitle('Pourquoi TilliT ?');
+  useTitle('Qui sommes-nous ?');
 
   return (
     <main id="contenu">
       <PageHero
-        eyebrow="Qui sommes-nous ?"
-        title="On se fait confiance. On en parle."
-        lead="On a créé TilliT pour qu’un prêt entre proches reste un geste d’entraide, du premier virement au dernier remboursement."
+        title="Qui sommes-nous ?"
+        lead="tillit est une application gratuite pour organiser et suivre un prêt d’argent entre proches."
         visual={<HeroFloat mascot="confiante" objects={['bubble', 'heart', 'coin']} />}
       />
 
@@ -124,18 +123,20 @@ export default function About() {
           <section className={page.split} aria-labelledby="about-why">
             <div className={s.side}>
               <h2 id="about-why">
-                Pourquoi TilliT <span className={ui.accent}>existe</span>
+                La création de <span className={ui.accent}>tillit</span>
               </h2>
               <ChatVisual />
             </div>
             <div className={page.splitBody}>
               <p className={s.lead}>
-                On prête à un proche parce qu’on lui fait confiance. Mais dès qu’on demande « Tu penses
-                pouvoir me rembourser quand ? », on peut entendre « Tu ne me fais pas confiance ? » C’est ce
-                paradoxe qui nous a donné envie de créer TilliT.
+                Tout est parti de prêts entre proches qui se sont mal passés. Même quand on se fait confiance,
+                on peut retenir deux dates différentes. Quand vient le moment d’en reparler, chacun se souvient
+                de ce qu’il avait compris.
               </p>
-              <p>Fixer le montant et les dates ensemble, c’est une façon de respecter l’autre.</p>
-              {/* the rest of the paragraph, one card per sentence */}
+              <p>
+                Prêter, c’est un geste de confiance. Se mettre d’accord sur la suite, c’est une façon de prendre
+                soin de la relation.
+              </p>
               <ul className={s.pillars}>
                 <li>
                   <span className={s.pillarIcon} aria-hidden="true">
@@ -171,19 +172,18 @@ export default function About() {
           <section className={`${page.split} ${s.band}`} aria-labelledby="about-name">
             <div className={s.side}>
               <h2 id="about-name">
-                D’où vient <span>le nom ?</span>
+                D’où vient <span>le nom ?</span>
               </h2>
               <WordVisual />
             </div>
             <div className={`${page.splitBody} ${s.onDark}`}>
               <p className={s.lead}>
-                Tillit signifie <span className={s.mark}>« confiance »</span> en norvégien et en suédois. Le
-                dictionnaire de l’Académie norvégienne le rattache à un mot du vieux norrois qui évoquait le
-                regard et l’estime. C’est cet égard pour l’autre qu’on veut garder quand on parle d’argent.
+                Tillit signifie <span className={s.mark}>« confiance »</span> en norvégien et en suédois. C’est
+                le mot qu’on a choisi pour rappeler ce qui permet de prêter à un proche.
               </p>
               <p>
-                Le mot se lit dans les deux sens, comme « kayak ». On y voit les deux côtés d’un même prêt :
-                chacun doit pouvoir dire ce qui lui convient et retrouver le même accord.
+                tillit se lit dans les deux sens, comme « kayak ». Ce palindrome rappelle que chacun peut
+                retrouver le même accord.
               </p>
               <p className={page.sources}>
                 <a href="https://naob.no/ordbok/tillit" target="_blank" rel="noopener noreferrer">
@@ -204,14 +204,14 @@ export default function About() {
           <section className={`${page.closing} ${a.closing}`} aria-labelledby="about-closing">
             <div className={a.closingText}>
               <h2 id="about-closing">
-                Le problème n’est jamais l’argent. <span>C’est le flou autour.</span>
+                À quoi sert <span>tillit ?</span>
               </h2>
               <p>
-                Prêter de l’argent à un proche, c’est un geste d’amitié. Le cadre qu’on met autour, c’est un
-                geste de respect.
+                Vous fixez le montant et les dates, puis vous suivez ensemble les remboursements déclarés et
+                confirmés. Vous vous versez l’argent directement, hors de l’application.
               </p>
-              <Link to="/liste-attente" className={ui.btnLight}>
-                Être prévenu du lancement
+              <Link to="/#parcours" className={ui.btnLight}>
+                Voir un prêt en 4 étapes
                 <span className={ui.btnArrow}>
                   <Arrow />
                 </span>

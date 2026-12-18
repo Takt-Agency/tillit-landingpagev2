@@ -152,10 +152,11 @@
 }
 
 /* --- "Je prête" / "J'emprunte" --- */
+/* --n positions, --i the selected one (set by RoleToggle) */
 .mode {
   position: relative;
   display: inline-grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(var(--n, 2), 1fr);
   padding: 5px;
   border-radius: var(--radius-full);
   background: linear-gradient(180deg, #2a2063 0%, #1a1345 100%);
@@ -167,16 +168,20 @@
   top: 5px;
   bottom: 5px;
   left: 5px;
-  width: calc(50% - 5px);
+  width: calc((100% - 10px) / var(--n, 2));
   border-radius: var(--radius-full);
   background: linear-gradient(135deg, #8b63e8 0%, #5b35d5 100%);
   box-shadow: 0 6px 16px rgba(10, 4, 50, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+  transform: translateX(calc(var(--i, 0) * 100%));
   transition: transform 0.5s cubic-bezier(0.3, 1.35, 0.5, 1), background 0.4s ease;
 }
 
 .mode[data-mode='borrow'] .modeThumb {
-  transform: translateX(100%);
   background: linear-gradient(135deg, #ff9478 0%, #ef6f5c 100%);
+}
+
+.mode[data-mode='all'] .modeThumb {
+  background: linear-gradient(135deg, #b9a2ff 0%, #7a52d9 100%);
 }
 
 .modeBtn {

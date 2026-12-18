@@ -12,45 +12,9 @@ import { useTitle } from '../components/ui/useTitle';
 import { useSeen } from '../components/ui/useSeen';
 import { useScene3D } from '../components/ui/useScene3D';
 import { MASCOTS } from '../components/ui/mascots';
+import CarnetBook from './CarnetBook';
 
-// example loan of the illustrations: 300 € paid back in three times
-const PAYMENTS = [
-  { date: '12 mars', done: true },
-  { date: '12 avril', done: true },
-  { date: '12 mai', done: false },
-];
-
-/** The recap of a loan: amount, progress and the status of each repayment; a 3D coin. Decorative. */
-function RecapVisual() {
-  const ref = useRef<HTMLDivElement>(null);
-  const [cardRef, seen] = useSeen<HTMLDivElement>(0.4);
-  useScene3D(ref, SCENE_FLAT);
-  return (
-    <div ref={ref} className={`${f.float} ${f.floatTop}`} aria-hidden="true">
-      <div ref={cardRef} className={`${f.card} ${c.recap} ${seen ? c.seen : ''}`}>
-        <div className={c.recapHead}>
-          <span className={c.recapLabel}>Récapitulatif</span>
-          <span className={c.amount}>300&nbsp;€</span>
-        </div>
-        <div className={c.bar}>
-          <span />
-        </div>
-        <ul className={c.rows}>
-          {PAYMENTS.map((p) => (
-            <li key={p.date}>
-              <span className={c.date}>{p.date}</span>
-              100&nbsp;€
-              <span className={`${c.status} ${p.done ? c.done : c.wait}`}>{p.done ? 'Confirmé' : 'En attente'}</span>
-            </li>
-          ))}
-        </ul>
-      </div>
-      <Anchor name="coin" className={f.cornerTopRight} />
-    </div>
-  );
-}
-
-/** The loan is settled: the ring fills up to 3/3, then the stamp; a 3D check. Decorative. */
+/** The loan is settled: the ring fills up to 5/5, then the stamp; a 3D check. Decorative. */
 function SettledVisual() {
   const ref = useRef<HTMLDivElement>(null);
   const [cardRef, seen] = useSeen<HTMLDivElement>(0.5);
@@ -64,11 +28,11 @@ function SettledVisual() {
             <circle cx="60" cy="60" r="52" pathLength={1} />
           </svg>
           <p className={c.ringText}>
-            <strong>3 / 3</strong>
+            <strong>5 / 5</strong>
             <span>confirmés</span>
           </p>
         </div>
-        <span className={c.stamp}>Soldé</span>
+        <span className={c.stamp}>Terminés · 0&nbsp;€ restant</span>
       </div>
       <Anchor name="check" className={f.cornerRight} />
     </div>
@@ -176,15 +140,13 @@ export default function CarnetTiers() {
               <h2 id="carnet-suivi">
                 Ce que tu retrouves <span className={ui.accent}>dans le suivi</span>
               </h2>
-              <RecapVisual />
             </div>
             <div className={page.splitBody}>
               <p className={s.lead}>
-                Le récapitulatif rassemble le montant, les dates prévues et les remboursements suivis dans
-                TilliT. Quand tu déclares un remboursement, l’autre personne peut le confirmer. Une fois
-                confirmé, le versement rejoint l’historique que vous pouvez consulter tous les deux.
+                Vous retrouvez tous les deux le montant prêté, ce qu’il reste à rembourser, les dates prévues et
+                l’historique des versements.
               </p>
-              {/* the second paragraph, one card per sentence */}
+              {/* the three statuses of a repayment */}
               <ul className={s.pillars}>
                 <li>
                   <span className={s.pillarIcon} aria-hidden="true">
@@ -193,7 +155,7 @@ export default function CarnetTiers() {
                       <path d="M8 3v4M16 3v4M4 10h16M8.5 15l2.2 2.2 4.6-4.6" />
                     </svg>
                   </span>
-                  Une fois le prêt entièrement remboursé, il laisse une trace datée dans ton Carnet personnel.
+                  À confirmer : un remboursement déclaré ne change pas le montant restant.
                 </li>
                 <li>
                   <span className={s.pillarIcon} aria-hidden="true">
@@ -202,7 +164,7 @@ export default function CarnetTiers() {
                       <circle cx="12" cy="12" r="3" />
                     </svg>
                   </span>
-                  Tu choisis si tu veux le montrer.
+                  À venir : chacun voit les dates et les montants prévus.
                 </li>
                 <li>
                   <span className={s.pillarIcon} aria-hidden="true">
@@ -211,10 +173,16 @@ export default function CarnetTiers() {
                       <path d="M4 4l16 16" />
                     </svg>
                   </span>
-                  Il retrace les remboursements confirmés et n’attribue aucune note.
+                  Confirmé : la personne qui a reçu le versement l’a confirmé. Il apparaît dans votre historique.
                 </li>
               </ul>
+              <p className={s.lead}>
+                Quand tu déclares un remboursement, ton proche reçoit une notification. Si c’est toi qui as reçu
+                l’argent et que ton proche ne l’a pas déclaré, tu peux noter le versement toi-même. Il apparaît
+                comme confirmé des deux côtés et ton proche est prévenu, sans avoir à confirmer une deuxième fois.
+              </p>
             </div>
+            <CarnetBook />
           </section>
 
           <section className={`${page.split} ${s.band}`} aria-labelledby="carnet-solde">
@@ -226,9 +194,8 @@ export default function CarnetTiers() {
             </div>
             <div className={`${page.splitBody} ${s.onDark}`}>
               <p className={s.lead}>
-                Après confirmation du dernier remboursement, le prêt apparaît comme soldé dans le parcours. Le
-                récapitulatif permet ensuite de retrouver les dates et les versements confirmés. Si un
-                versement est encore en attente de confirmation, vérifiez ensemble qu’il a bien été reçu.
+                Une fois le dernier paiement confirmé, le prêt passe dans « Terminés ». Le solde est de 0&nbsp;€ et
+                le détail garde le montant de départ, les dates et l’historique des remboursements confirmés.
               </p>
               <img
                 className={c.party}
@@ -251,20 +218,22 @@ export default function CarnetTiers() {
             </div>
             <div className={page.splitBody}>
               <p className={s.lead}>
-                Vous choisissez ensemble une personne de confiance et lui demandez si elle accepte ce rôle. Si
-                le dialogue se bloque, vous pouvez faire appel à elle. Dans TilliT Note, vous décidez ensemble
-                de ce que vous lui communiquez, par exemple la durée du prêt.
+                Le tiers de confiance est facultatif. Le prêteur peut proposer une personne que vous connaissez
+                tous les deux. Son ajout demande l’accord de l’emprunteur.
               </p>
-              <p>Le tiers peut aider à reprendre contact et à parler d’un échéancier possible.</p>
+              <p>
+                Le tiers peut voir quelles échéances n’ont pas été réglées et à quelle date elles étaient prévues.
+                Par exemple, il peut voir que la cinquième mensualité, prévue le 3 juillet, reste impayée le
+                25 juillet. Le reste du carnet reste accessible aux deux proches.
+              </p>
               <MessageCard
                 label="Par exemple"
-                message="On a du mal à se reparler du prêt. Est-ce que tu pourrais nous aider à trouver un moment pour en discuter ?"
+                message="On a du mal à se reparler du prêt. Est-ce que tu pourrais nous aider à trouver un moment pour en discuter ?"
                 className={c.example}
               />
               <p>
-                Son rôle se limite à faciliter la discussion. Si le tiers vous aide à reprendre contact mais
-                qu’aucun nouvel échéancier ne se dégage, consulte la marche à suivre en cas de
-                non-remboursement.
+                Son accès prend fin quand le désaccord est réglé. Il aide à reprendre le dialogue, sans décider à
+                votre place.
               </p>
             </div>
           </section>

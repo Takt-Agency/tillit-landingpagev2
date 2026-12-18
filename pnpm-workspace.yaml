@@ -1,0 +1,7 @@
+allowBuilds:
+  esbuild: true
+
+# Windows Smart App Control blocks Rollup's native binary (not signed):
+# Rollup in WebAssembly instead, same API (local pnpm installs only; Netlify uses package-lock.json).
+overrides:
+  rollup: npm:@rollup/wasm-node@^4.71.1

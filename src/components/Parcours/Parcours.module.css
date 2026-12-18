@@ -187,8 +187,8 @@
 .phoneWrap {
   position: relative;
   /* never taller than the window, so the whole stage stays in view */
-  width: min(286px, 64%, calc((100vh - 300px) * 0.488));
-  width: min(286px, 64%, calc((100svh - 300px) * 0.488));
+  width: min(286px, 64%, calc((100vh - 350px) * 0.488));
+  width: min(286px, 64%, calc((100svh - 350px) * 0.488));
   container-type: inline-size;
   perspective: 1400px;
   perspective-origin: 50% 40%;
@@ -592,6 +592,96 @@
   outline-offset: 0.6cqw;
 }
 
+/* --- The demo screens (Thomas and Léonie): status, cards side by side, actions --- */
+.screenStatus {
+  margin-top: 1.4cqw;
+  font-weight: 700;
+  font-size: 3.7cqw;
+  line-height: 1.25;
+  opacity: 0.95;
+}
+
+.avatar {
+  overflow: hidden;
+}
+
+.avatar svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.mockRow {
+  flex-shrink: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2cqw;
+}
+
+.mockRow .mock b {
+  font-size: 3.6cqw;
+}
+
+/* the instalments, inside the card of the remaining amount */
+.mock .strip {
+  margin-top: 2cqw;
+  gap: 0.9cqw;
+}
+
+.mock .segment {
+  height: 7cqw;
+  padding: 0 0.6cqw;
+  border-color: rgba(91, 53, 213, 0.4);
+  background: var(--color-white);
+  color: var(--color-violet-deep);
+  font-size: 2.8cqw;
+}
+
+.screen[data-side='borrow'] .mock .segment {
+  border-color: rgba(226, 88, 62, 0.45);
+  color: #b4432e;
+}
+
+.mock .segmentPaid,
+.screen[data-side='borrow'] .mock .segmentPaid {
+  border-color: #1e9e58;
+  background: #1e9e58;
+  color: var(--color-white);
+}
+
+.actions {
+  flex-shrink: 0;
+  display: grid;
+  gap: 2cqw;
+}
+
+.secondAction {
+  flex-shrink: 0;
+  min-height: 10cqw;
+  padding: 0 3cqw;
+  border-radius: 999px;
+  border: 0.45cqw solid rgba(91, 53, 213, 0.35);
+  background: var(--color-white);
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 3.8cqw;
+  color: var(--color-violet-deep);
+}
+
+.screen[data-side='borrow'] .secondAction {
+  border-color: rgba(226, 88, 62, 0.4);
+  color: #b4432e;
+}
+
+.note {
+  flex-shrink: 0;
+  font-weight: 600;
+  font-size: 3.4cqw;
+  line-height: 1.35;
+  text-align: center;
+  color: var(--color-ink-soft);
+}
+
 /* tab bar + home indicator */
 .appBottom {
   flex-shrink: 0;
@@ -859,6 +949,128 @@
   color: var(--color-ink-soft);
 }
 
+/* --- Intro of the section --- */
+.eyebrow {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 0.8rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-violet-deep);
+}
+
+.intro .title {
+  margin-top: 10px;
+}
+
+.introText {
+  margin-top: 12px;
+  max-width: 36em;
+  font-size: 1.08rem;
+  line-height: 1.6;
+  color: var(--color-ink-soft);
+}
+
+@media (max-width: 900px) {
+  .introText {
+    margin-inline: auto;
+  }
+}
+
+/* --- Above the phone: the side seen, and who starts --- */
+.stageChoices {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+}
+
+.initiator {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px 14px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 0.92rem;
+}
+
+.initiator legend {
+  float: left;
+  margin-right: 4px;
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.initiator label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+
+.initiator input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--color-white);
+}
+
+@media (max-width: 480px) {
+  /* the question on its line, the two names under it */
+  .initiator legend {
+    float: none;
+    width: 100%;
+    margin: 0 0 2px;
+    text-align: center;
+  }
+}
+
+/* --- Step cards: the person who speaks, the time, the links --- */
+.time {
+  padding: 4px 10px;
+  border-radius: var(--radius-full);
+  background: var(--tone-soft);
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 0.72rem;
+  color: var(--tone-ink);
+}
+
+.chat {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-inline: 0;
+}
+
+.chatAvatar {
+  flex-shrink: 0;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+}
+
+.chat > div {
+  min-width: 0;
+}
+
+.stepLinks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+  margin-top: 18px;
+}
+
+.cta {
+  display: flex;
+  justify-content: center;
+  margin-top: clamp(20px, 3vw, 36px);
+}
+
 @keyframes phone-float {
   0%,
   100% {
@@ -931,7 +1143,13 @@
   .step {
     flex: 0 0 min(86%, 440px);
     scroll-snap-align: center;
+    /* a quick swipe moves one step, never two */
+    scroll-snap-stop: always;
     opacity: 0.6;
+  }
+
+  .intro {
+    text-align: center;
   }
 
   .stepActive,
