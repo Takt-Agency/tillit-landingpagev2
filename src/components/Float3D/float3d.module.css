@@ -156,6 +156,11 @@
   width: 72px;
 }
 
+/* the object hangs lower, on the edge of the card: for a card whose text runs down to the bottom */
+.float.floatLow {
+  padding-bottom: 74px;
+}
+
 /* a card without any 3D object: no room kept for it */
 .float.floatBare {
   padding-bottom: 0;

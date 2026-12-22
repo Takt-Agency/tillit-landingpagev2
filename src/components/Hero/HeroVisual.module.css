@@ -507,14 +507,15 @@
   color: var(--color-ink-mute);
 }
 
-.cardDeclared {
+/* phones only: what is left on the loan */
+.cardLeft {
   --z: 40px;
-  left: 24%;
+  left: 22%;
   top: 65.5%;
-  width: 72%;
+  width: 66%;
 }
 
-.cardDeclared .cardInner {
+.cardLeft .cardInner {
   --d: 0.14s;
   background: linear-gradient(180deg, #f1ebff 0%, #e7defb 100%);
   border: 1px solid rgba(255, 255, 255, 0.85);
@@ -522,7 +523,7 @@
   box-shadow: 0 2.4cqw 4.6cqw rgba(25, 8, 90, 0.3);
 }
 
-.declaredAmount {
+.leftAmount {
   font-family: var(--font-heading);
   font-weight: 700;
   font-size: 2.7cqw;
@@ -561,51 +562,37 @@
 }
 
 /* ------------------------------------------------------------------ */
-/* Floating objects                                                    */
+/* Floating objects (phones only)                                      */
 /* ------------------------------------------------------------------ */
-.floatAnchor {
+.anchorClock,
+.anchorCheck,
+.anchorBell {
   z-index: 3;
+  aspect-ratio: 1;
   pointer-events: none;
 }
 
-.floatFallback {
-  width: 100%;
-  height: 100%;
-  filter: drop-shadow(0 12px 18px rgba(30, 10, 100, 0.35));
-  animation: float 5s ease-in-out infinite;
-}
-
-.visual[data-has-3d] .floatFallback {
+/* the SVG versions give way to the 3D ones once they are drawn */
+.visual[data-has-3d] [data-anchor] > svg {
   visibility: hidden;
 }
 
 .anchorClock {
-  left: 8%;
-  top: 13%;
-  width: 16.9%;
-  aspect-ratio: 1;
+  left: 19%;
+  top: 1.5%;
+  width: 12.5%;
 }
 
 .anchorCheck {
-  left: 84.5%;
-  top: 27%;
-  width: 12.1%;
-  aspect-ratio: 1;
-}
-
-.anchorCheck .floatFallback {
-  animation-delay: -1.6s;
+  left: 80%;
+  top: 24%;
+  width: 11.5%;
 }
 
 .anchorBell {
-  left: 80%;
-  top: 74%;
-  width: 14%;
-  aspect-ratio: 1;
-}
-
-.anchorBell .floatFallback {
-  animation-delay: -3.1s;
+  left: 87%;
+  top: 43%;
+  width: 8.5%;
 }
 
 .scene3d {
@@ -738,21 +725,21 @@
   top: calc((107% - 100% * var(--y) / var(--h)) / 1.24 + 9.7%);
 }
 
-/* --- Sticker --- */
+/* --- Sticker (phones only) --- */
 .sticker {
-  left: 72.8%;
-  top: 1.7%;
+  left: 71%;
+  top: 0.5%;
   z-index: 5;
-  max-width: 25.5%;
-  padding: 1.7cqw 2.4cqw;
-  border-radius: 3cqw 3cqw 1cqw 3cqw;
-  background: linear-gradient(135deg, var(--sticker-a, #ff9478), var(--sticker-b, #ef6f5c));
+  width: 24%;
+  padding: 1.7cqw 2.2cqw;
+  border-radius: 2cqw;
+  background: linear-gradient(135deg, #f3edff, #ddcffb);
   font-family: var(--font-heading);
   font-weight: 700;
-  font-size: 2.3cqw;
+  font-size: 2.45cqw;
   line-height: 1.22;
-  color: var(--color-white);
-  box-shadow: 0 2.4cqw 4.8cqw rgba(var(--shade, 25, 8, 90), 0.4);
+  color: #3b1d86;
+  box-shadow: 0 2.4cqw 4.8cqw rgba(var(--shade, 25, 8, 90), 0.35);
   transform: rotate(8deg);
 }
 
@@ -804,6 +791,19 @@
   .visual {
     max-width: 560px;
     margin: 8px auto 0;
+  }
+}
+
+@media (max-width: 640px) {
+  .visual {
+    width: 84%;
+    max-width: 440px;
+    margin-top: 10px;
+  }
+
+  /* the clock takes its place */
+  .sparkClock {
+    display: none;
   }
 }
 

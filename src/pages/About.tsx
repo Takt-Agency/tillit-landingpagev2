@@ -51,7 +51,7 @@ function WordVisual() {
   const [cardRef, seen] = useSeen<HTMLDivElement>(0.5);
   useScene3D(ref, SCENE_FLAT);
   return (
-    <div ref={ref} className={f.float}>
+    <div ref={ref} className={`${f.float} ${f.floatLow}`}>
       <div ref={cardRef} className={`${f.card} ${a.wordCard} ${seen ? a.seen : ''}`}>
         <p className={a.srOnly} lang="no">
           tillit

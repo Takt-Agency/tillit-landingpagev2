@@ -1,4 +1,6 @@
 import styles from './HeroVisual.module.css';
+import { Anchor } from '../Float3D/Float3D';
+import { useMediaQuery } from '../ui/useMediaQuery';
 import mascotBody from '../../assets/mascotte-proposition.webp';
 
 export type Mode = 'lend' | 'borrow';
@@ -9,13 +11,17 @@ type Screen = {
   name: string;
   loan: string;
   doneLabel: string;
+  leftLabel: string;
 };
+
+/** Phones: the richer composition asked by the client (same breakpoint as Hero.module.css). */
+const PHONE_QUERY = '(max-width: 640px)';
 
 // One single loan (Thomas lends 500 € to Léonie, five instalments of 100 € from 12 June),
 // seen from each side: the toggle shows the borrower's phone or the lender's.
 const SCREENS: Record<Mode, Screen> = {
-  borrow: { name: 'Léonie', loan: 'Prêt de Thomas · 500 €', doneLabel: 'Déjà remboursé' },
-  lend: { name: 'Thomas', loan: 'Prêt à Léonie · 500 €', doneLabel: 'Déjà reçu' },
+  borrow: { name: 'Léonie', loan: 'Prêt de Thomas · 500 €', doneLabel: 'Déjà remboursé', leftLabel: 'À rembourser' },
+  lend: { name: 'Thomas', loan: 'Prêt à Léonie · 500 €', doneLabel: 'Déjà reçu', leftLabel: 'À recevoir' },
 };
 
 // the first instalment (12 June) is confirmed, the four others are to come
@@ -47,12 +53,14 @@ type Props = {
 
 /**
  * Illustration of the hero: decorative, the text content carries the message.
- * Kept light on purpose (the client found it too busy): the phone, two cards and the mascot.
+ * Kept light on a large screen (the client found it too busy): the phone, two cards and the mascot.
+ * On a phone, the client asked for more: the remaining amount, the 3D objects and the sticker.
  * Same composition as the waiting list page: everything is placed in a 680 × 690 box
  * so it scales as one piece. Animated by useHeroMotion (data-intro / data-hero hooks).
  */
 export default function HeroVisual({ mode }: Props) {
   const s = SCREENS[mode];
+  const onPhone = useMediaQuery(PHONE_QUERY);
 
   return (
     <div className={styles.visual} data-hero="visual" aria-hidden="true">
@@ -170,9 +178,29 @@ export default function HeroVisual({ mode }: Props) {
               </div>
             </div>
 
+            {onPhone && (
+              <div className={`${styles.card} ${styles.cardLeft}`} data-intro="card">
+                <div className={styles.cardInner} key={mode}>
+                  <p className={styles.cardLabel}>{s.leftLabel}</p>
+                  <p className={styles.leftAmount}>400&nbsp;€</p>
+                  <span className={`${styles.badge} ${mode === 'lend' ? styles.badgeLend : ''}`}>Prêt en cours</span>
+                </div>
+              </div>
+            )}
           </div>
         </div>
       </div>
+
+      {onPhone && (
+        <>
+          <Anchor name="clock" className={styles.anchorClock} />
+          <Anchor name="check" className={styles.anchorCheck} />
+          <Anchor name="bell" className={styles.anchorBell} />
+          <p className={styles.sticker} data-intro="sticker">
+            Bientôt sur iOS et Android
+          </p>
+        </>
+      )}
 
       <svg className={`${styles.spark} ${styles.sparkClock}`} viewBox="0 0 40 50" data-intro="spark">
         <path d="M8 18l6 7M22 4l-1 14M36 16l-8 6" />

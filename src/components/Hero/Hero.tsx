@@ -79,7 +79,7 @@ export default function Hero({ role, onRole }: Props) {
       <div className={styles.shell}>
         <div className={styles.content}>
           <p className={styles.eyebrow} data-intro="text">
-            L’app gratuite pour organiser vos prêts d’argent entre proches.
+            Entre amis ou en famille
           </p>
 
           <h1 id="hero-title" className={styles.title}>
@@ -95,10 +95,8 @@ export default function Hero({ role, onRole }: Props) {
           </h1>
 
           <p className={styles.lead} data-intro="text">
-            Vous décidez ensemble du montant et des dates. <br className={styles.wideBreak} />
-            Chacun suit les échéances et reçoit les rappels aux dates fixées. <br className={styles.wideBreak} />
-            Votre carnet de prêt partagé ne se met à jour qu’une fois le versement confirmé par celui qui l’a
-            reçu.
+            Chacun retrouve les dates prévues, les remboursements confirmés et le montant restant.{' '}
+            <strong>tillit</strong> s’occupe des rappels.
           </p>
 
           <div className={styles.side} data-intro="text">
@@ -122,24 +120,23 @@ export default function Hero({ role, onRole }: Props) {
           </div>
 
           <div className={styles.note} data-intro="text">
-            <p>
-              Les versements se font directement entre vous,{' '}
-              <span className={styles.nowrap}>hors de l’app.</span> <strong>tillit</strong> garde la trace de vos
-              engagements.
-            </p>
             <p className={styles.limit}>
-              0&nbsp;% d’intérêt ·{' '}
+              App gratuite · 0&nbsp;% d’intérêt ·{' '}
               <span className={styles.nowrap}>
                 Jusqu’à 1&nbsp;500&nbsp;€ par prêt
                 <CapInfo />
               </span>
             </p>
-            <a className={styles.demoLink} href="#parcours">
-              Voir un prêt en 4 étapes
-            </a>
+            <p>
+              Les versements se font directement entre vous,{' '}
+              <span className={styles.nowrap}>hors de l’app.</span>
+            </p>
           </div>
 
           <div className={styles.actions} data-intro="text">
+            <a className={styles.demoLink} href="#parcours">
+              Voir un&nbsp;prêt en&nbsp;4&nbsp;étapes
+            </a>
             <Link className={styles.cta} to="/liste-attente">
               Être prévenu du lancement
               <span className={styles.ctaArrow} aria-hidden="true">

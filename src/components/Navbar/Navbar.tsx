@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import styles from './Navbar.module.css';
+import { useMediaQuery } from '../ui/useMediaQuery';
 import logoViolet from '../../assets/logo-tillit-violet.webp';
 import logoWhite from '../../assets/logo-tillit-blanc.webp';
 
@@ -52,18 +53,6 @@ const CTA = { to: '/liste-attente', label: 'Être prévenu du lancement', short:
 
 const DESKTOP_HOVER_QUERY = '(hover: hover) and (min-width: 1024px)';
 const MOBILE_QUERY = '(max-width: 1023px)';
-
-function useMediaQuery(query: string) {
-  const [matches, setMatches] = useState(() => window.matchMedia(query).matches);
-  useEffect(() => {
-    const mql = window.matchMedia(query);
-    const onChange = () => setMatches(mql.matches);
-    onChange();
-    mql.addEventListener('change', onChange);
-    return () => mql.removeEventListener('change', onChange);
-  }, [query]);
-  return matches;
-}
 
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);

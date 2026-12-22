@@ -109,8 +109,11 @@ export function useHeroMotion(rootRef: RefObject<HTMLElement>, canvasClass: stri
         scaleY: 1.014, scaleX: 0.995, duration: 1.9, ease: 'sine.inOut', yoyo: true, repeat: -1,
         transformOrigin: FEET,
       });
-      gsap.fromTo(body, { rotation: -0.8 }, {
-        rotation: 0.9, duration: 4.6, ease: 'sine.inOut', yoyo: true, repeat: -1, transformOrigin: FEET,
+      // the sway starts from where the opening left the body (rotation 0): no snap to one side
+      gsap.to(body, { rotation: 0.9, duration: 2.3, ease: 'sine.inOut', transformOrigin: FEET });
+      gsap.fromTo(body, { rotation: 0.9 }, {
+        rotation: -0.8, duration: 4.6, delay: 2.3, ease: 'sine.inOut', yoyo: true, repeat: -1,
+        immediateRender: false, transformOrigin: FEET,
       });
       scheduleBlinks();
     }

@@ -290,9 +290,13 @@
   opacity: 1;
 }
 
-/* --- Call to action --- */
+/* --- Call to action: the demo link, then the button (side by side on a phone) --- */
 .actions {
-  margin-top: 22px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 22px;
+  margin-top: 10px;
 }
 
 .cta {
@@ -344,7 +348,7 @@
   transform: rotate(45deg);
 }
 
-/* --- Where the money goes, the rate and the cap, the demo --- */
+/* --- The rate and the cap, where the money goes --- */
 .note {
   /* above the button: the bubble of the "i" opens over it */
   position: relative;
@@ -372,7 +376,8 @@
 }
 
 .demoLink {
-  margin-top: 4px;
+  font-size: 0.92rem;
+  line-height: 1.5;
   font-family: var(--font-heading);
   font-weight: 700;
   color: var(--color-white);
@@ -472,16 +477,7 @@
   }
 }
 
-/* the three sentences of the lead each on their line, where there is room */
-.wideBreak {
-  display: none;
-}
-
 @media (min-width: 1100px) {
-  .wideBreak {
-    display: inline;
-  }
-
   .content {
     max-width: 640px;
   }
@@ -527,32 +523,137 @@
   .note {
     justify-items: center;
   }
+
+  .actions {
+    align-items: center;
+  }
 }
 
-@media (max-width: 480px) {
-  /* the money, the rate and the cap: a little smaller on a phone */
-  .note {
-    font-size: 0.84rem;
+/* Phones: everything tightened so the text, the two buttons and the phone hold in one screen
+   (composition asked by the client). Sizes in cqi: they follow the width of the column. */
+@media (max-width: 640px) {
+  .hero {
+    padding: calc(var(--nav-top) + var(--nav-height) + 16px) 0 18px;
+    --origin: 55% 72%;
   }
 
-  /* keeps the eyebrow on one line */
+  .shell {
+    gap: 0;
+  }
+
+  /* plain text, without the pill */
   .eyebrow {
-    gap: 8px;
-    padding: 7px 14px 7px 11px;
-    font-size: 0.64rem;
-    letter-spacing: 0.05em;
+    padding: 0;
+    border: 0;
+    background: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    font-size: clamp(0.72rem, 3cqi, 0.9rem);
+    letter-spacing: 0.04em;
   }
-}
 
-@media (max-width: 400px) {
+  .eyebrow::before,
+  .titleSpark {
+    display: none;
+  }
+
+  .title {
+    margin-top: 6px;
+    font-size: clamp(1.7rem, 10cqi, 3.4rem);
+    line-height: 1.04;
+  }
+
+  .lead {
+    margin-top: 8px;
+    max-width: none;
+    font-size: clamp(0.98rem, 4.4cqi, 1.3rem);
+    line-height: 1.34;
+  }
+
+  .lead strong {
+    font-weight: inherit;
+  }
+
+  .side {
+    margin-top: 10px;
+  }
+
   .modeBtn {
-    padding: 0 18px;
-    font-size: 0.95rem;
+    min-height: 46px;
+    padding: 0 clamp(14px, 5cqi, 28px);
+    font-size: clamp(1rem, 4.5cqi, 1.25rem);
   }
 
-  .cta {
-    gap: 12px;
-    padding-left: 22px;
-    font-size: 1rem;
+  .note {
+    gap: 4px;
+    margin-top: 8px;
+    max-width: none;
+    font-size: clamp(0.82rem, 3.7cqi, 1.05rem);
+    line-height: 1.35;
+  }
+
+  .limit {
+    font-weight: 600;
+  }
+
+  .infoBtn {
+    width: 26px;
+    height: 26px;
+    font-family: var(--font-heading);
+    font-style: normal;
+    font-size: 0.9rem;
+  }
+
+  .info {
+    vertical-align: middle;
+  }
+
+  /* the "i" ends the line: its bubble opens towards the left, inside the screen */
+  .infoBubble {
+    left: auto;
+    right: -4px;
+    width: min(300px, 70vw);
+    transform: none;
+  }
+
+  .infoBubble::before {
+    left: auto;
+    right: 11px;
+    transform: rotate(45deg);
+  }
+
+  /* the two actions side by side: the button first, the demo outlined next to it */
+  .actions {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    align-items: stretch;
+    gap: 8px;
+    margin-top: 12px;
+  }
+
+  .cta,
+  .demoLink {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: auto;
+    min-height: 54px;
+    padding: 6px 14px;
+    border-radius: var(--radius-full);
+    font-size: clamp(0.92rem, 4.1cqi, 1.2rem);
+    line-height: 1.18;
+    text-align: center;
+    text-wrap: balance;
+    white-space: normal;
+  }
+
+  .ctaArrow {
+    display: none;
+  }
+
+  .demoLink {
+    order: 1;
+    border: 1.5px solid rgba(255, 255, 255, 0.55);
+    text-decoration: none;
   }
 }
